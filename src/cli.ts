@@ -11,6 +11,7 @@ import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
 import { init } from "./init.js";
+import { applyBaseline, writeBaseline } from "./baseline.js";
 import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
@@ -28,6 +29,8 @@ options:
                          warn: exit 1 on any error or warning
                          never: exit 0 whatever is found
   --config <file>        config file (default: ./${CONFIG_FILE} if there is one)
+  --baseline <file>      ignore findings already listed in this file (rule id plus file, not line)
+  --update-baseline      write the current findings to the --baseline file and exit 0
   --target-sdk <n>       lowest targetSdk Google Play accepts (default ${TARGET_SDK_FLOOR})
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
@@ -66,6 +69,8 @@ const { values: flags, positionals } = (() => {
         "fail-on": { type: "string" },
         config: { type: "string" },
         force: { type: "boolean" },
+        baseline: { type: "string" },
+        "update-baseline": { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -92,7 +97,7 @@ const config = (() => {
     process.exit(2);
   }
 })();
-const { help, config: _, force: __, ...given } = flags;
+const { help, config: _, force: __, "update-baseline": updateBaseline, ...given } = flags;
 const values: Record<string, string | undefined> = {
   format: "text",
   "target-sdk": String(TARGET_SDK_FLOOR),
@@ -157,7 +162,21 @@ try {
   process.exit(2);
 }
 
-const results = applyRules(findings, config.rules);
+let results = applyRules(findings, config.rules);
+if (updateBaseline && !values.baseline) fail("--update-baseline needs --baseline <file>");
+if (updateBaseline) {
+  const n = writeBaseline(values.baseline!, results);
+  process.stdout.write(`wrote ${n} finding(s) to ${values.baseline}\n`);
+  process.exit(0);
+}
+if (values.baseline) {
+  try {
+    results = applyBaseline(values.baseline, results);
+  } catch (e) {
+    process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
+    process.exit(2);
+  }
+}
 process.stdout.write(report(results, target));
 const failing = failOn === "never" ? [] : failOn === "warn" ? results : results.filter((f) => f.rule.severity === "error");
 process.exit(failing.length ? 1 : 0);
