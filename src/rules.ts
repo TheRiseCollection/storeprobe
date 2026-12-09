@@ -160,6 +160,12 @@ const list: Rule[] = [
     title: "Something is on screen after launch",
     fix: "Load scripts and assets with relative paths, and draw a first screen before waiting on a plugin or a network call.",
   },
+  {
+    id: "runtime-placeholder-text", severity: "error", group: "runtime", store: "Apple and Google", guideline: "2.1",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "No placeholder text on the first screen",
+    fix: "Replace it with the real copy, or hide the element until it has content.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
