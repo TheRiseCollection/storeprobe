@@ -202,6 +202,12 @@ const list: Rule[] = [
     title: "App Transport Security is not switched off",
     fix: "Delete NSAllowsArbitraryLoads and serve the app over HTTPS. If one host needs HTTP, add it under NSExceptionDomains and justify it in App Store Connect.",
   },
+  {
+    id: "dev-server-url", severity: "error", group: "static", store: "Apple and Google", guideline: "2.1",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "The app config does not point at a local or staging server",
+    fix: "Remove server.url from capacitor.config before the release build, so the app loads its bundled files instead of your dev machine.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

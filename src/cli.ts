@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { text, json, sarif, junit } from "./report.js";
 import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
-import { checkIos } from "./checks/ios.js";
+import { checkIos, checkDevServer } from "./checks/ios.js";
 import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
@@ -131,7 +131,7 @@ const findings: Finding[] = [];
 try {
   if (groups.includes("static")) {
     const files = walk(target);
-    findings.push(...checkIos(files), ...checkAndroid(files, targetSdk));
+    findings.push(...checkIos(files), ...checkDevServer(files), ...checkAndroid(files, targetSdk));
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
   if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
