@@ -78,3 +78,9 @@ test("--format junit writes JUnit XML", () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /^<\?xml[^]*<testsuites [^>]*failures="4"[^]*<\/testsuites>\n$/);
 });
+
+test("exits 2 on an unknown flag", () => {
+  const r = run("check", "test/fixtures/empty", "--nope");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /Unknown option '--nope'/);
+});

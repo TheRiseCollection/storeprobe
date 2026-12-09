@@ -43,20 +43,26 @@ function fail(msg: string): never {
   process.exit(2);
 }
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    checks: { type: "string" },
-    format: { type: "string", default: "text" },
-    "target-sdk": { type: "string", default: String(TARGET_SDK_FLOOR) },
-    "privacy-url": { type: "string" },
-    "support-url": { type: "string" },
-    "deletion-url": { type: "string" },
-    web: { type: "string" },
-    "fail-on": { type: "string", default: "error" },
-    help: { type: "boolean", short: "h" },
-  },
-});
+const { values, positionals } = (() => {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        checks: { type: "string" },
+        format: { type: "string", default: "text" },
+        "target-sdk": { type: "string", default: String(TARGET_SDK_FLOOR) },
+        "privacy-url": { type: "string" },
+        "support-url": { type: "string" },
+        "deletion-url": { type: "string" },
+        web: { type: "string" },
+        "fail-on": { type: "string", default: "error" },
+        help: { type: "boolean", short: "h" },
+      },
+    });
+  } catch (e) {
+    fail((e as Error).message);
+  }
+})();
 
 if (values.help) {
   process.stdout.write(USAGE);
