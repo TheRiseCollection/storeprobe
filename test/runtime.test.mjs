@@ -78,3 +78,12 @@ test("the CLI runs runtime checks on a build folder passed as the path", () => {
   assert.equal(r.status, 0);
   assert.match(r.stdout, /^warn   runtime-tap-target/m);
 });
+
+test("auto-detected runtime checks are skipped when Chromium is missing", () => {
+  const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "/nonexistent" };
+  const auto = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/capacitor-app"], { encoding: "utf8", env });
+  assert.equal(auto.status, 0);
+  assert.match(auto.stderr, /skipped runtime checks, Chromium is not installed/);
+  const asked = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/capacitor-app", "--checks", "runtime"], { encoding: "utf8", env });
+  assert.equal(asked.status, 2);
+});
