@@ -8,6 +8,7 @@ import { checkIos } from "./checks/ios.js";
 import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
+import { checkRuntime } from "./checks/runtime.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -23,6 +24,7 @@ options:
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
   --deletion-url <url>   account deletion page to load and check
+  --web <dir>            web build or www folder to load in headless Chromium (runtime checks)
   -h, --help             show this help
 `;
 
@@ -40,6 +42,7 @@ const { values, positionals } = parseArgs({
     "privacy-url": { type: "string" },
     "support-url": { type: "string" },
     "deletion-url": { type: "string" },
+    web: { type: "string" },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -55,6 +58,7 @@ if (!existsSync(target)) fail(`not found: ${target}`);
 
 const targetSdk = Number(values["target-sdk"]);
 if (!Number.isInteger(targetSdk)) fail(`--target-sdk must be a number, got ${values["target-sdk"]}`);
+if (values.web && !(existsSync(values.web) && statSync(values.web).isDirectory())) fail(`--web must be a folder, got ${values.web}`);
 
 const urls = { privacy: values["privacy-url"], support: values["support-url"], deletion: values["deletion-url"] };
 for (const [name, url] of Object.entries(urls)) {
@@ -66,6 +70,7 @@ const applies: Record<string, boolean> = {
   static: isDir,
   artifact: !isDir && /\.(ipa|aab|apk)$/i.test(target),
   pages: Object.values(urls).some(Boolean),
+  runtime: Boolean(values.web),
 };
 const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS.filter((g) => applies[g]);
 for (const g of groups) {
@@ -85,6 +90,7 @@ try {
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
   if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
+  if (groups.includes("runtime")) findings.push(...await checkRuntime(values.web!));
 } catch (e) {
   process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
   process.exit(2);
