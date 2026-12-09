@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { text, json, sarif } from "./report.js";
+import { text, json, sarif, junit } from "./report.js";
 import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
 import { checkIos } from "./checks/ios.js";
@@ -20,7 +20,7 @@ const USAGE = `usage: storeprobe check <path> [options]
 options:
   --checks <list>        groups to run, comma separated: ${GROUPS.join(",")}
                          (default: every group that applies to <path>)
-  --format <fmt>         text (default), json or sarif
+  --format <fmt>         text (default), json, sarif or junit
   --fail-on <level>      error (default): exit 1 on any error
                          warn: exit 1 on any error or warning
                          never: exit 0 whatever is found
@@ -93,7 +93,7 @@ for (const g of groups) {
 const failOn = values["fail-on"];
 if (!["error", "warn", "never"].includes(failOn)) fail(`--fail-on must be error, warn or never, got ${failOn}`);
 
-const reporters = { text, json, sarif };
+const reporters = { text, json, sarif, junit };
 const report = reporters[values.format as keyof typeof reporters];
 if (!report) fail(`unknown format: ${values.format}`);
 
