@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { text, json, sarif } from "../dist/report.js";
+import { text, json, sarif, junit } from "../dist/report.js";
 
 const rule = (id, severity) => ({
   id, severity, group: "static", store: "Apple", guideline: "5.1.1",
@@ -40,4 +40,22 @@ test("sarif is 2.1.0 with a location on every result", () => {
   assert.equal(run.results[1].level, "warning");
   assert.equal(run.results[1].locations[0].physicalLocation.artifactLocation.uri, "app");
   assert.match(run.results[1].message.text, /example\.org\/privacy/);
+});
+
+test("junit has a failure per error and a skipped case per warning", () => {
+  const out = junit(findings, "app");
+  assert.match(out, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<testsuites name="storeprobe" tests="2" failures="1" errors="0" skipped="1">/);
+  assert.match(out, /<testcase classname="a-rule" name="ios\/Info\.plist:3">\n\s+<failure message="broke" type="error">/);
+  assert.match(out, /<testcase classname="b-rule" name="https:\/\/example\.org\/privacy">\n\s+<skipped message="warning: page is thin"\/>/);
+});
+
+test("junit escapes markup and drops characters XML cannot hold", () => {
+  const out = junit([{ rule: rule("c-rule", "error"), message: `<uses-feature android:name="x"> & 'y'\u0007` }], "a&b");
+  assert.match(out, /message="&lt;uses-feature android:name=&quot;x&quot;&gt; &amp; &apos;y&apos;"/);
+  assert.doesNotMatch(out, /\u0007/);
+  assert.match(out, /name="storeprobe [^"]+ a&amp;b"/);
+});
+
+test("junit with no findings still has one passing testcase", () => {
+  assert.match(junit([], "app"), /tests="1" failures="0"[^]*<testcase classname="storeprobe" name="app"\/>/);
 });

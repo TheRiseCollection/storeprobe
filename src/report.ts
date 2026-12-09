@@ -84,3 +84,30 @@ export function sarif(findings: Finding[], target: string): string {
     }],
   }, null, 2) + "\n";
 }
+
+// Characters XML 1.0 cannot hold at all are dropped; the five special ones are escaped.
+const xml = (s: string) => s
+  .replace(/[^\t\n\r\x20-퟿-�\u{10000}-\u{10FFFF}]/gu, "")
+  .replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]!);
+
+// One testcase per finding: errors are failures, warnings are skipped so CI shows them without going red.
+export function junit(findings: Finding[], target: string): string {
+  const { errors, warnings } = counts(findings);
+  const cases = findings.map((f) => {
+    const r = f.rule;
+    const attrs = `classname="${xml(r.id)}" name="${xml(where(f) ?? target)}"`;
+    const body = `${f.message}\nfix: ${r.fix}\nsee: ${r.store} ${r.guideline}, ${r.url}`;
+    return r.severity === "error"
+      ? `    <testcase ${attrs}>\n      <failure message="${xml(f.message)}" type="error">${xml(body)}</failure>\n    </testcase>`
+      : `    <testcase ${attrs}>\n      <skipped message="${xml(`warning: ${f.message}`)}"/>\n      <system-out>${xml(body)}</system-out>\n    </testcase>`;
+  });
+  if (!cases.length) cases.push(`    <testcase classname="storeprobe" name="${xml(target)}"/>`);
+  return [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<testsuites name="storeprobe" tests="${cases.length}" failures="${errors}" errors="0" skipped="${warnings}">`,
+    `  <testsuite name="storeprobe ${xml(VERSION)} ${xml(target)}" tests="${cases.length}" failures="${errors}" errors="0" skipped="${warnings}">`,
+    ...cases,
+    `  </testsuite>`,
+    `</testsuites>`,
+  ].join("\n") + "\n";
+}
