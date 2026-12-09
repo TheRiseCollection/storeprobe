@@ -20,3 +20,32 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clean iOS project with a web build, SARIF out
+        id: good
+        uses: ./
+        with:
+          path: test/fixtures/ios-good
+          args: --web test/fixtures/web-clean
+          format: sarif
+      - name: Project with errors
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/ios-bad
+      - name: Check results
+        env:
+          GOOD_CODE: ${{ steps.good.outputs.exit-code }}
+          GOOD_REPORT: ${{ steps.good.outputs.report }}
+          BAD_OUTCOME: ${{ steps.bad.outcome }}
+          BAD_CODE: ${{ steps.bad.outputs.exit-code }}
+        run: |
+          test "$GOOD_CODE" = 0
+          node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (r.version !== "2.1.0") process.exit(1)' "$GOOD_REPORT"
+          test "$BAD_OUTCOME" = failure
+          test "$BAD_CODE" = 1
