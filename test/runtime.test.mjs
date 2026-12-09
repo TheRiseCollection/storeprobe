@@ -47,3 +47,8 @@ test("a console error on load is flagged", async () => {
   assert.deepEqual(found.map((f) => f.rule.id), ["runtime-console-error"]);
   assert.match(found[0].message, /config\.json missing/);
 });
+
+test("a screen that is one flat color is flagged", async () => {
+  const found = await checkRuntime(fixture("web-blank"));
+  assert.ok(found.some((f) => f.rule.id === "runtime-blank-screen"));
+});

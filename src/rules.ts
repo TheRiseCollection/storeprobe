@@ -154,6 +154,12 @@ const list: Rule[] = [
     title: "Nothing logs a console error at launch",
     fix: "Fix what logs the error, or stop logging expected cases as errors. A missing file in the build shows up here too.",
   },
+  {
+    id: "runtime-blank-screen", severity: "error", group: "runtime", store: "Apple and Google", guideline: "2.1",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "Something is on screen after launch",
+    fix: "Load scripts and assets with relative paths, and draw a first screen before waiting on a plugin or a network call.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

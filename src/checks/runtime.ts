@@ -2,10 +2,11 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
 import type { AddressInfo } from "node:net";
-import { chromium, devices } from "playwright";
+import { chromium, devices, type BrowserContext } from "playwright";
 import { finding, type Finding } from "../rules.js";
 
 const TIMEOUT = 15_000;
+const SETTLE = 1_000; // extra wait after load, so a canvas game can draw its first frames
 const DEVICES = ["iPhone 15", "Pixel 7"];
 
 // Short on purpose: the hosts that most often fire on load in hybrid apps. Subdomains match too.
@@ -41,6 +42,28 @@ function serve(dir: string) {
       res.writeHead(404).end();
     }
   });
+}
+
+// True when every pixel of a PNG is close to the first one. It is decoded in a fresh about:blank
+// tab, so the app's own Content-Security-Policy cannot block the data: URL.
+async function oneColor(context: BrowserContext, png: Buffer): Promise<boolean> {
+  const tab = await context.newPage();
+  try {
+    return (await tab.evaluate(`(async () => {
+      const img = new Image();
+      img.src = "data:image/png;base64,${png.toString("base64")}";
+      await img.decode();
+      const g = new OffscreenCanvas(img.width, img.height).getContext("2d");
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data;
+      for (let i = 4; i < d.length; i += 4) {
+        if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 24) return false;
+      }
+      return true;
+    })()`)) as boolean;
+  } finally {
+    await tab.close();
+  }
 }
 
 // Loads dir in headless Chromium as an iPhone and a Pixel, with no clicks, so any tracker
@@ -94,6 +117,10 @@ export async function checkRuntime(dir: string): Promise<Finding[]> {
         if (url && listed(PAYMENTS, url.hostname)) {
           add("runtime-external-checkout", `a link goes to an outside checkout: ${url.origin + url.pathname}`, url.origin + url.pathname);
         }
+      }
+      await page.waitForTimeout(SETTLE);
+      if (await oneColor(context, await page.screenshot())) {
+        add("runtime-blank-screen", `the ${name} screen is a single color ${SETTLE / 1000} s after load`, dir);
       }
       await context.close();
     }
