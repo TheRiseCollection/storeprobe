@@ -184,6 +184,12 @@ const list: Rule[] = [
     title: "Apps with sign-up let the user delete the account in the app",
     fix: "Add a Delete account button in settings that removes the account and its data. A link to a web page is not enough on iOS.",
   },
+  {
+    id: "ios-att-call", severity: "warn", group: "static", store: "Apple", guideline: "5.1.2",
+    url: "https://developer.apple.com/documentation/apptrackingtransparency/attrackingmanager/requesttrackingauthorization(completionhandler:)",
+    title: "NSUserTrackingUsageDescription goes with a tracking prompt",
+    fix: "Call ATTrackingManager.requestTrackingAuthorization before tracking, or delete the NSUserTrackingUsageDescription key if the app does not track.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

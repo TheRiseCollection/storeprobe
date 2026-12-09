@@ -15,3 +15,8 @@ test("ios-account-deletion fails on the bad fixture and passes on the good one",
   assert.ok(has("ios-account-deletion-bad", "ios-account-deletion"));
   assert.ok(!has("ios-account-deletion-good", "ios-account-deletion"));
 });
+
+test("ios-att-call fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("ios-att-call-bad", "ios-att-call"));
+  assert.ok(!has("ios-att-call-good", "ios-att-call"));
+});

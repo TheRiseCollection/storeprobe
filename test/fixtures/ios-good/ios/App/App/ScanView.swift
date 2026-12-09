@@ -11,3 +11,4 @@ final class ScanView {
         _ = device
     }
 }
+func askToTrack() { ATTrackingManager.requestTrackingAuthorization { _ in } }
