@@ -19,6 +19,7 @@ const IMPLIED_FEATURES: Record<string, string> = {
   "android.permission.NFC": "android.hardware.nfc",
 };
 
+const COMPONENT = /<(activity|activity-alias|service|receiver)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
 const AD_ID = "com.google.android.gms.permission.AD_ID";
 const CONSENT_CALL = /UserMessagingPlatform|requestConsentInfoUpdate|ConsentInformation|requestConsentInfo|showConsentForm|AdsConsent/;
 const GRADLE = ["build.gradle", "build.gradle.kts", "variables.gradle"];
@@ -47,6 +48,12 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
       }
       if (name === AD_ID && !removed && !ads) {
         out.push(finding("android-ad-id-unused", "AD_ID is declared but no ads SDK was found", file, line));
+      }
+    }
+
+    for (const c of xml.matchAll(COMPONENT)) {
+      if (c[3]?.includes("<intent-filter") && !/android:exported\s*=/.test(c[2])) {
+        out.push(finding("android-exported", `<${c[1]}${/android:name="([^"]+)"/.exec(c[2])?.[0] ? " " + /android:name="([^"]+)"/.exec(c[2])![0] : ""}> has an intent filter but no android:exported`, file, lineAt(xml, c.index)));
       }
     }
 
