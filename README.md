@@ -30,4 +30,6 @@ There are 25 rules so far. [docs/rules.md](docs/rules.md) lists them all, each w
 
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
+Releases are pushed `v*` tags; [docs/releasing.md](docs/releasing.md) has the one-time npm setup.
+
 MIT licensed.
