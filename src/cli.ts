@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { text, json, sarif } from "./report.js";
 import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
@@ -24,7 +25,8 @@ options:
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
   --deletion-url <url>   account deletion page to load and check
-  --web <dir>            web build or www folder to load in headless Chromium (runtime checks)
+  --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
+                         the first of www/, dist/, build/ or <path> itself with an index.html
   -h, --help             show this help
 `;
 
@@ -66,11 +68,12 @@ for (const [name, url] of Object.entries(urls)) {
 }
 
 const isDir = statSync(target).isDirectory();
+const web = values.web ?? (isDir ? ["www", "dist", "build", ""].map((d) => join(target, d)).find((d) => existsSync(join(d, "index.html"))) : undefined);
 const applies: Record<string, boolean> = {
   static: isDir,
   artifact: !isDir && /\.(ipa|aab|apk)$/i.test(target),
   pages: Object.values(urls).some(Boolean),
-  runtime: Boolean(values.web),
+  runtime: Boolean(web),
 };
 const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS.filter((g) => applies[g]);
 for (const g of groups) {
@@ -90,7 +93,7 @@ try {
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
   if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
-  if (groups.includes("runtime")) findings.push(...await checkRuntime(values.web!));
+  if (groups.includes("runtime")) findings.push(...await checkRuntime(web!));
 } catch (e) {
   process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
   process.exit(2);
