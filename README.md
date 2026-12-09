@@ -32,5 +32,6 @@ For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [doc
 
 `storeprobe init` writes a starter config and, if you have a .github folder, a workflow. It never overwrites a file without `--force`.
 To adopt it on an old app, run `--baseline storeprobe-baseline.json --update-baseline` once, then `--baseline storeprobe-baseline.json` to fail only on new findings. Findings match by rule and file, not line.
+`storeprobe explain <rule-id>` prints what a rule checks, why, the fix and the guideline link.
 
 MIT licensed.
