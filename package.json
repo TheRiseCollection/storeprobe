@@ -2,6 +2,12 @@
   "name": "storeprobe",
   "version": "0.1.0",
   "description": "Check an app against App Store and Google Play rules before you submit it.",
+  "license": "MIT",
+  "author": "Joshua Paulsen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheRiseCollection/storeprobe.git"
+  },
   "type": "module",
   "bin": {
     "storeprobe": "dist/cli.js"
