@@ -172,6 +172,12 @@ const list: Rule[] = [
     title: "Buttons and links are at least 44 by 44 points",
     fix: "Give the control a hit area of at least 44 by 44 CSS pixels with padding or min-width and min-height.",
   },
+  {
+    id: "ios-siwa", severity: "warn", group: "static", store: "Apple", guideline: "4.8",
+    url: `${APPLE_GUIDELINES}#login-services`,
+    title: "Apps with social login also offer Sign in with Apple",
+    fix: "Add Sign in with Apple, or another login that keeps the email private and limits data to name and email. Skip only if the app is in a 4.8 exception, such as a company-only sign-in.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

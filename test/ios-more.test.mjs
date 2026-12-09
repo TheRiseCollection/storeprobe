@@ -1,0 +1,12 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkIos } from "../dist/checks/ios.js";
+import { walk } from "../dist/project.js";
+import { fixture } from "./helpers.mjs";
+
+const has = (dir, id) => checkIos(walk(fixture(dir))).some((f) => f.rule.id === id);
+
+test("ios-siwa fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("ios-siwa-bad", "ios-siwa"));
+  assert.ok(!has("ios-siwa-good", "ios-siwa"));
+});
