@@ -166,6 +166,12 @@ const list: Rule[] = [
     title: "No placeholder text on the first screen",
     fix: "Replace it with the real copy, or hide the element until it has content.",
   },
+  {
+    id: "runtime-tap-target", severity: "warn", group: "runtime", store: "Apple", guideline: "HIG Accessibility",
+    url: "https://developer.apple.com/design/human-interface-guidelines/accessibility",
+    title: "Buttons and links are at least 44 by 44 points",
+    fix: "Give the control a hit area of at least 44 by 44 CSS pixels with padding or min-width and min-height.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

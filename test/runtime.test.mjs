@@ -60,3 +60,9 @@ test("placeholder text on screen is flagged, a to-do app and hidden text are not
     'placeholder text on screen: "TODO: write the onboarding copy"',
   ]);
 });
+
+test("a tap target under 44 by 44 points is a warning", async () => {
+  const found = await checkRuntime(fixture("web-tap"));
+  assert.deepEqual(found.map((f) => [f.rule.id, f.rule.severity]), [["runtime-tap-target", "warn"]]);
+  assert.match(found[0].message, /<button> "x" is 30 by 30 points/);
+});

@@ -56,6 +56,15 @@ const PLACEHOLDERS = `(() => {
   return out;
 })()`;
 
+// Visible controls smaller than 44 by 44 CSS pixels, which are points on iOS. First five only.
+const SMALL_TARGETS = `[...document.querySelectorAll("a[href], button, input:not([type=hidden]), select, textarea, [role=button], [onclick]")]
+  .filter((el) => el.checkVisibility())
+  .map((el) => [el, el.getBoundingClientRect()])
+  .filter(([, r]) => r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44))
+  .slice(0, 5)
+  .map(([el, r]) => "<" + el.tagName.toLowerCase() + "> \\"" + (el.innerText || el.getAttribute("aria-label") || el.value || "").trim().slice(0, 30)
+    + "\\" is " + Math.round(r.width) + " by " + Math.round(r.height) + " points")`;
+
 // True when every pixel of a PNG is close to the first one. It is decoded in a fresh about:blank
 // tab, so the app's own Content-Security-Policy cannot block the data: URL.
 async function oneColor(context: BrowserContext, png: Buffer): Promise<boolean> {
@@ -133,6 +142,7 @@ export async function checkRuntime(dir: string): Promise<Finding[]> {
       for (const text of (await page.evaluate(PLACEHOLDERS)) as string[]) {
         add("runtime-placeholder-text", `placeholder text on screen: "${text}"`, dir);
       }
+      for (const small of (await page.evaluate(SMALL_TARGETS)) as string[]) add("runtime-tap-target", small, dir);
       await page.waitForTimeout(SETTLE);
       if (await oneColor(context, await page.screenshot())) {
         add("runtime-blank-screen", `the ${name} screen is a single color ${SETTLE / 1000} s after load`, dir);
