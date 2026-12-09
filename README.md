@@ -30,4 +30,6 @@ There are 25 rules so far. [docs/rules.md](docs/rules.md) lists them all, each w
 
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
+`storeprobe explain <rule-id>` prints what a rule checks, why, the fix and the guideline link.
+
 MIT licensed.

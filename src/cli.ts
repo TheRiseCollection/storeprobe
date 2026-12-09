@@ -10,11 +10,13 @@ import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
+import { explain } from "./explain.js";
 import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
 const USAGE = `usage: storeprobe check <path> [options]
+       storeprobe explain <rule-id>   what a rule checks, why, and how to fix it
 
   <path>                 project folder, web build folder, or an .ipa, .aab or .apk
 
@@ -73,6 +75,13 @@ const { values: flags, positionals } = (() => {
 
 if (flags.help) {
   process.stdout.write(USAGE);
+  process.exit(0);
+}
+
+if (positionals[0] === "explain") {
+  const out = positionals[1] && explain(positionals[1]);
+  if (!out) fail(positionals[1] ? `unknown rule: ${positionals[1]} (docs/rules.md lists them)` : "expected: storeprobe explain <rule-id>");
+  process.stdout.write(out);
   process.exit(0);
 }
 
