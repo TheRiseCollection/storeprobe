@@ -39,3 +39,21 @@ test("Capacitor plugins and INFOPLIST_KEY build settings count", () => {
 test("a folder with no iOS project is skipped", () => {
   assert.deepEqual(check(fixture("empty")), []);
 });
+
+test("a stale Package.resolved does not count as an ads SDK", () => {
+  const dir = tempProject({
+    "ios/App/App/Info.plist": "<dict><key>CFBundleExecutable</key><string>App</string></dict>",
+    "ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved":
+      '{ "pins": [{ "identity": "swift-package-manager-google-mobile-ads" }] }',
+  });
+  assert.deepEqual(check(dir).map((f) => f.rule.id).filter((id) => /admob|att/.test(id)), []);
+});
+
+test("an Xcode-managed Swift package counts as an ads SDK", () => {
+  const dir = tempProject({
+    "ios/App/App/Info.plist": "<dict><key>CFBundleExecutable</key><string>App</string></dict>",
+    "ios/App/App.xcodeproj/project.pbxproj":
+      'repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";',
+  });
+  assert.ok(check(dir).some((f) => f.rule.id === "admob-app-id"));
+});

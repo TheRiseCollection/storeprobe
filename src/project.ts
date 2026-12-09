@@ -33,9 +33,10 @@ export function firstHit(files: string[], re: RegExp, clean = stripComments): Hi
 }
 
 // Files that declare dependencies, per platform. package.json and pubspec.yaml cover Capacitor,
-// React Native and Flutter, which pull native SDKs in through plugins.
+// React Native and Flutter, which pull native SDKs in through plugins. Lock files such as
+// Package.resolved are left out: they keep packages that were removed from the project.
 const DEP_FILES = {
-  ios: ["Podfile", "Package.swift", "Package.resolved", "package.json", "pubspec.yaml"],
+  ios: ["Podfile", "Package.swift", "project.pbxproj", "package.json", "pubspec.yaml"],
   android: ["build.gradle", "build.gradle.kts", "libs.versions.toml", "package.json", "pubspec.yaml"],
 };
 const ADMOB = /Google-Mobile-Ads-SDK|swift-package-manager-google-mobile-ads|play-services-ads(?!-identifier)|@capacitor-community\/admob|react-native-google-mobile-ads|google_mobile_ads/;
