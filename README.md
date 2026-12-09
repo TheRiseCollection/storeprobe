@@ -31,5 +31,6 @@ There are 37 rules so far. [docs/rules.md](docs/rules.md) lists them all, each w
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
 `storeprobe init` writes a starter config and, if you have a .github folder, a workflow. It never overwrites a file without `--force`.
+To adopt it on an old app, run `--baseline storeprobe-baseline.json --update-baseline` once, then `--baseline storeprobe-baseline.json` to fail only on new findings. Findings match by rule and file, not line.
 
 MIT licensed.
