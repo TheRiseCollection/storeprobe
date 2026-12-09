@@ -21,6 +21,9 @@ options:
   --checks <list>        groups to run, comma separated: ${GROUPS.join(",")}
                          (default: every group that applies to <path>)
   --format <fmt>         text (default), json or sarif
+  --fail-on <level>      error (default): exit 1 on any error
+                         warn: exit 1 on any error or warning
+                         never: exit 0 whatever is found
   --target-sdk <n>       lowest targetSdk Google Play accepts (default ${TARGET_SDK_FLOOR})
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
@@ -28,6 +31,11 @@ options:
   --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
                          the first of www/, dist/, build/ or <path> itself with an index.html
   -h, --help             show this help
+
+exit codes:
+  0  nothing found at or above --fail-on
+  1  something found at or above --fail-on
+  2  bad usage, bad config, or the check itself failed
 `;
 
 function fail(msg: string): never {
@@ -45,6 +53,7 @@ const { values, positionals } = parseArgs({
     "support-url": { type: "string" },
     "deletion-url": { type: "string" },
     web: { type: "string" },
+    "fail-on": { type: "string", default: "error" },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -81,6 +90,9 @@ for (const g of groups) {
   if (!applies[g]) fail(`${g} checks do not apply to ${target}`);
 }
 
+const failOn = values["fail-on"];
+if (!["error", "warn", "never"].includes(failOn)) fail(`--fail-on must be error, warn or never, got ${failOn}`);
+
 const reporters = { text, json, sarif };
 const report = reporters[values.format as keyof typeof reporters];
 if (!report) fail(`unknown format: ${values.format}`);
@@ -108,4 +120,5 @@ try {
 }
 
 process.stdout.write(report(findings, target));
-process.exit(findings.some((f) => f.rule.severity === "error") ? 1 : 0);
+const failing = failOn === "never" ? [] : failOn === "warn" ? findings : findings.filter((f) => f.rule.severity === "error");
+process.exit(failing.length ? 1 : 0);
