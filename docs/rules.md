@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 33 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 34 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -48,6 +48,7 @@ storeprobe has 33 rules in 4 groups. Every finding prints its rule id, so you ca
 | `dev-server-url` | static | error | Apple and Google | The app config does not point at a local or staging server | [2.1](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
 | `android-exported` | static | error | Google | Components with an intent filter say if they are exported | [Android 12 exported](https://developer.android.com/about/versions/12/behavior-changes-12#exported) |
 | `android-cleartext` | static | warn | Google | Cleartext HTTP traffic stays off | [Network security config](https://developer.android.com/privacy-and-security/security-config) |
+| `android-restricted-permission` | static | warn | Google | Restricted permissions need a Play Console declaration | [Sensitive permissions](https://support.google.com/googleplay/android-developer/answer/9888170) |
 
 ## Limits
 
