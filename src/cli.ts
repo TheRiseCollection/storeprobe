@@ -10,6 +10,7 @@ import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
+import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -24,6 +25,7 @@ options:
   --fail-on <level>      error (default): exit 1 on any error
                          warn: exit 1 on any error or warning
                          never: exit 0 whatever is found
+  --config <file>        config file (default: ./${CONFIG_FILE} if there is one)
   --target-sdk <n>       lowest targetSdk Google Play accepts (default ${TARGET_SDK_FLOOR})
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
@@ -31,6 +33,10 @@ options:
   --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
                          the first of www/, dist/, build/ or <path> itself with an index.html
   -h, --help             show this help
+
+config file, plain JSON; flags win over it:
+  { "rules": { "<rule id>": "off" | "warn" | "error" }, "fail-on": "warn", "web": "www" }
+  every option above except --config can be set under its flag name
 
 exit codes:
   0  nothing found at or above --fail-on
@@ -43,19 +49,20 @@ function fail(msg: string): never {
   process.exit(2);
 }
 
-const { values, positionals } = (() => {
+const { values: flags, positionals } = (() => {
   try {
     return parseArgs({
       allowPositionals: true,
       options: {
         checks: { type: "string" },
-        format: { type: "string", default: "text" },
-        "target-sdk": { type: "string", default: String(TARGET_SDK_FLOOR) },
+        format: { type: "string" },
+        "target-sdk": { type: "string" },
         "privacy-url": { type: "string" },
         "support-url": { type: "string" },
         "deletion-url": { type: "string" },
         web: { type: "string" },
-        "fail-on": { type: "string", default: "error" },
+        "fail-on": { type: "string" },
+        config: { type: "string" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -64,10 +71,27 @@ const { values, positionals } = (() => {
   }
 })();
 
-if (values.help) {
+if (flags.help) {
   process.stdout.write(USAGE);
   process.exit(0);
 }
+
+const config = (() => {
+  try {
+    return loadConfig(flags.config);
+  } catch (e) {
+    process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
+    process.exit(2);
+  }
+})();
+const { help, config: _, ...given } = flags;
+const values: Record<string, string | undefined> = {
+  format: "text",
+  "target-sdk": String(TARGET_SDK_FLOOR),
+  "fail-on": "error",
+  ...config.options,
+  ...given,
+};
 
 const [command, target] = positionals;
 if (command !== "check" || !target) fail("expected: storeprobe check <path>");
@@ -96,7 +120,7 @@ for (const g of groups) {
   if (!applies[g]) fail(`${g} checks do not apply to ${target}`);
 }
 
-const failOn = values["fail-on"];
+const failOn = values["fail-on"]!;
 if (!["error", "warn", "never"].includes(failOn)) fail(`--fail-on must be error, warn or never, got ${failOn}`);
 
 const reporters = { text, json, sarif, junit };
@@ -125,6 +149,7 @@ try {
   process.exit(2);
 }
 
-process.stdout.write(report(findings, target));
-const failing = failOn === "never" ? [] : failOn === "warn" ? findings : findings.filter((f) => f.rule.severity === "error");
+const results = applyRules(findings, config.rules);
+process.stdout.write(report(results, target));
+const failing = failOn === "never" ? [] : failOn === "warn" ? results : results.filter((f) => f.rule.severity === "error");
 process.exit(failing.length ? 1 : 0);

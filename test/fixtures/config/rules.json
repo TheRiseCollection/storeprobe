@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "android-target-sdk": "off",
+    "android-ad-id": "off",
+    "admob-app-id": "off",
+    "android-ump-consent": "warn",
+    "android-implied-feature": "error"
+  }
+}
