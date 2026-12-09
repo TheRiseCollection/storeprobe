@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 35 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 36 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -50,6 +50,7 @@ storeprobe has 35 rules in 4 groups. Every finding prints its rule id, so you ca
 | `android-cleartext` | static | warn | Google | Cleartext HTTP traffic stays off | [Network security config](https://developer.android.com/privacy-and-security/security-config) |
 | `android-restricted-permission` | static | warn | Google | Restricted permissions need a Play Console declaration | [Sensitive permissions](https://support.google.com/googleplay/android-developer/answer/9888170) |
 | `android-fgs-type` | static | error | Google | Foreground services declare a type | [Foreground service types](https://developer.android.com/about/versions/14/changes/fgs-types-required) |
+| `android-debuggable` | static | error | Google | The release build is not debuggable | [Release build](https://developer.android.com/guide/topics/manifest/application-element#debug) |
 
 ## Limits
 

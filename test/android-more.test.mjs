@@ -25,3 +25,12 @@ test("android-fgs-type fails on the bad fixture and passes on the good one", () 
   assert.ok(has("android-fgs-type-bad", "android-fgs-type"));
   assert.ok(!has("android-fgs-type-good", "android-fgs-type"));
 });
+
+test("android-debuggable fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("android-debuggable-bad", "android-debuggable"));
+  assert.ok(!has("android-debuggable-good", "android-debuggable"));
+});
+
+test("android-debuggable also reads a release build type in Gradle", () => {
+  assert.ok(has("android-debuggable-bad", "android-debuggable"));
+});

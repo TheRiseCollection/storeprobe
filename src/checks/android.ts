@@ -78,6 +78,10 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
       out.push(finding("android-fgs-type", "the app declares FOREGROUND_SERVICE but no <service> has android:foregroundServiceType", file));
     }
 
+    for (const m of xml.matchAll(/android:debuggable\s*=\s*"true"/g)) {
+      out.push(finding("android-debuggable", "android:debuggable is true in the manifest, so release builds are debuggable", file, lineAt(xml, m.index)));
+    }
+
     for (const m of xml.matchAll(/android:targetSdkVersion="(\d+)"/g)) {
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdkVersion is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(xml, m.index)));
     }
@@ -85,6 +89,8 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
 
   for (const file of files.filter((f) => GRADLE.includes(basename(f)))) {
     const text = stripComments(read(file));
+    const release = /\brelease\s*\{[^}]*?\b(?:isDebuggable|debuggable)\s*(?:=\s*)?true\b/.exec(text);
+    if (release) out.push(finding("android-debuggable", "the release build type sets debuggable to true", file, lineAt(text, release.index)));
     for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*=?\s*(\d+)/g)) {
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdk is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(text, m.index)));
     }
