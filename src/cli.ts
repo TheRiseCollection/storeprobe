@@ -10,11 +10,13 @@ import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
+import { init } from "./init.js";
 import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
 const USAGE = `usage: storeprobe check <path> [options]
+       storeprobe init [--force]   write a starter ${CONFIG_FILE} and a GitHub workflow
 
   <path>                 project folder, web build folder, or an .ipa, .aab or .apk
 
@@ -63,6 +65,7 @@ const { values: flags, positionals } = (() => {
         web: { type: "string" },
         "fail-on": { type: "string" },
         config: { type: "string" },
+        force: { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -76,6 +79,11 @@ if (flags.help) {
   process.exit(0);
 }
 
+if (positionals[0] === "init") {
+  process.stdout.write(init(".", Boolean(flags.force)).join("\n") + "\n");
+  process.exit(0);
+}
+
 const config = (() => {
   try {
     return loadConfig(flags.config);
@@ -84,7 +92,7 @@ const config = (() => {
     process.exit(2);
   }
 })();
-const { help, config: _, ...given } = flags;
+const { help, config: _, force: __, ...given } = flags;
 const values: Record<string, string | undefined> = {
   format: "text",
   "target-sdk": String(TARGET_SDK_FLOOR),
