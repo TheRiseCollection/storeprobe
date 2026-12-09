@@ -8,6 +8,10 @@
     "type": "git",
     "url": "git+https://github.com/TheRiseCollection/storeprobe.git"
   },
+  "homepage": "https://github.com/TheRiseCollection/storeprobe#readme",
+  "bugs": {
+    "url": "https://github.com/TheRiseCollection/storeprobe/issues"
+  },
   "type": "module",
   "bin": {
     "storeprobe": "dist/cli.js"
@@ -20,7 +24,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "tsc && node --test \"test/*.test.mjs\""
+    "test": "tsc && node --test \"test/*.test.mjs\"",
+    "prepublishOnly": "npm run build && npm test"
   },
   "keywords": [
     "app-store",
