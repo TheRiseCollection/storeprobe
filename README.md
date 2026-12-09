@@ -30,9 +30,12 @@ There are 41 rules so far. [docs/rules.md](docs/rules.md) lists them all, each w
 
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
-`storeprobe init` writes a starter config and, if you have a .github folder, a workflow. It never overwrites a file without `--force`.
-To adopt it on an old app, run `--baseline storeprobe-baseline.json --update-baseline` once, then `--baseline storeprobe-baseline.json` to fail only on new findings. Findings match by rule and file, not line.
-`storeprobe explain <rule-id>` prints what a rule checks, why, the fix and the guideline link.
-If a fastlane metadata folder exists, it also checks text lengths and screenshot sizes against the App Store and Google Play limits.
+More commands and checks:
+
+- `storeprobe init` writes a starter config and, if you have a .github folder, a workflow. It never overwrites a file without `--force`.
+- `--baseline storeprobe-baseline.json` ignores findings already in the file, so you fail only on new ones. `--update-baseline` writes it. Findings match by rule and file, not line.
+- `storeprobe explain <rule-id>` prints what a rule checks, why, the fix and the guideline link.
+- If a fastlane metadata folder exists, text lengths and screenshot sizes are checked against the store limits.
+- Releases are pushed `v*` tags. [docs/releasing.md](docs/releasing.md) has the one-time npm setup.
 
 MIT licensed.
