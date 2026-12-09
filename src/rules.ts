@@ -58,6 +58,36 @@ const list: Rule[] = [
     title: "Export compliance is answered in Info.plist",
     fix: "Set ITSAppUsesNonExemptEncryption to NO if the app only uses exempt encryption such as HTTPS. App Store Connect then stops asking on every build.",
   },
+  {
+    id: "android-implied-feature", severity: "warn", group: "static", store: "Google", guideline: "Device filtering",
+    url: "https://developer.android.com/guide/topics/manifest/uses-feature-element#permissions",
+    title: "Permissions do not hide the app from devices without the hardware",
+    fix: "If the app works without the hardware, add <uses-feature android:name=\"...\" android:required=\"false\"/>.",
+  },
+  {
+    id: "android-ad-id", severity: "error", group: "static", store: "Google", guideline: "Advertising ID",
+    url: "https://support.google.com/googleplay/android-developer/answer/6048248",
+    title: "Apps with an ads SDK keep the AD_ID permission",
+    fix: "Delete the tools:node=\"remove\" entry for AD_ID. The ads SDK adds the permission itself.",
+  },
+  {
+    id: "android-ad-id-unused", severity: "warn", group: "static", store: "Google", guideline: "Advertising ID",
+    url: "https://support.google.com/googleplay/android-developer/answer/6048248",
+    title: "AD_ID is only declared when something uses it",
+    fix: "Remove the permission if nothing reads the advertising ID. If an analytics SDK does, keep it and say so in the Play Console Advertising ID form.",
+  },
+  {
+    id: "android-target-sdk", severity: "error", group: "static", store: "Google", guideline: "Target API level",
+    url: "https://developer.android.com/google/play/requirements/target-sdk",
+    title: "targetSdk meets the Google Play floor",
+    fix: "Raise targetSdk to the current floor and test the behavior changes for that API level. Use --target-sdk to change the floor.",
+  },
+  {
+    id: "android-ump-consent", severity: "error", group: "static", store: "Google", guideline: "EU user consent policy",
+    url: "https://developers.google.com/admob/android/privacy",
+    title: "Apps with AdMob ask for consent before loading ads",
+    fix: "Call requestConsentInfoUpdate and show the form when required, before the first ad request. Capacitor: AdMob.requestConsentInfo() then AdMob.showConsentForm().",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

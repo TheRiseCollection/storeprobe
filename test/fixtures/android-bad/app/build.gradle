@@ -1,0 +1,10 @@
+android {
+    defaultConfig {
+        minSdkVersion 24
+        targetSdkVersion 34
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.0.0'
+}

@@ -1,0 +1,78 @@
+import { basename, sep } from "node:path";
+import { finding, type Finding } from "../rules.js";
+import { findAdsSdk, firstHit, lineAt, read, stripComments } from "../project.js";
+
+// Google Play has required new apps and updates to target API 36 since 31 August 2026.
+export const TARGET_SDK_FLOOR = 36;
+
+// Permissions that make Google Play assume a hardware feature is required.
+const IMPLIED_FEATURES: Record<string, string> = {
+  "android.permission.CAMERA": "android.hardware.camera",
+  "android.permission.ACCESS_FINE_LOCATION": "android.hardware.location.gps",
+  "android.permission.ACCESS_COARSE_LOCATION": "android.hardware.location",
+  "android.permission.RECORD_AUDIO": "android.hardware.microphone",
+  "android.permission.BLUETOOTH": "android.hardware.bluetooth",
+  "android.permission.BLUETOOTH_ADMIN": "android.hardware.bluetooth",
+  "android.permission.CALL_PHONE": "android.hardware.telephony",
+  "android.permission.SEND_SMS": "android.hardware.telephony",
+  "android.permission.READ_SMS": "android.hardware.telephony",
+  "android.permission.NFC": "android.hardware.nfc",
+};
+
+const AD_ID = "com.google.android.gms.permission.AD_ID";
+const CONSENT_CALL = /UserMessagingPlatform|requestConsentInfoUpdate|ConsentInformation|requestConsentInfo|showConsentForm|AdsConsent/;
+const GRADLE = ["build.gradle", "build.gradle.kts", "variables.gradle"];
+
+export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR): Finding[] {
+  const manifests = files.filter((f) => basename(f) === "AndroidManifest.xml" && f.includes(`${sep}src${sep}main${sep}`));
+  if (!manifests.length) return [];
+  const out: Finding[] = [];
+  const ads = findAdsSdk(files, "android");
+
+  for (const file of manifests) {
+    const xml = stripXmlComments(read(file));
+    const tags = [...xml.matchAll(/<uses-permission\b[^>]*>/g)];
+    const features = new Set([...xml.matchAll(/<uses-feature\b[^>]*android:name="([^"]+)"/g)].map((m) => m[1]));
+
+    for (const tag of tags) {
+      const name = /android:name="([^"]+)"/.exec(tag[0])?.[1] ?? "";
+      const removed = /tools:node="remove"/.test(tag[0]);
+      const line = lineAt(xml, tag.index);
+      const feature = IMPLIED_FEATURES[name];
+      if (feature && !removed && !features.has(feature)) {
+        out.push(finding("android-implied-feature", `${name} makes Google Play require ${feature}, and no <uses-feature> says otherwise`, file, line));
+      }
+      if (name === AD_ID && removed && ads) {
+        out.push(finding("android-ad-id", "AD_ID is removed with tools:node=\"remove\" but the app has an ads SDK, so ads lose the advertising ID", file, line));
+      }
+      if (name === AD_ID && !removed && !ads) {
+        out.push(finding("android-ad-id-unused", "AD_ID is declared but no ads SDK was found", file, line));
+      }
+    }
+
+    for (const m of xml.matchAll(/android:targetSdkVersion="(\d+)"/g)) {
+      if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdkVersion is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(xml, m.index)));
+    }
+  }
+
+  for (const file of files.filter((f) => GRADLE.includes(basename(f)))) {
+    const text = stripComments(read(file));
+    for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*=?\s*(\d+)/g)) {
+      if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdk is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(text, m.index)));
+    }
+  }
+
+  if (ads?.admob) {
+    const meta = manifests.some((f) => read(f).includes("com.google.android.gms.ads.APPLICATION_ID"));
+    if (!meta) out.push(finding("admob-app-id", "the Google Mobile Ads SDK is present but no manifest has the com.google.android.gms.ads.APPLICATION_ID meta-data", ads.file, ads.line));
+    const sources = files.filter((f) => /\.(kt|java|ts|tsx|js|jsx|mjs|dart)$/.test(f));
+    // No comment stripping here: minified bundles are one long line and a "//" in a string would hide the call.
+    if (!firstHit(sources, CONSENT_CALL, (t) => t)) {
+      out.push(finding("android-ump-consent", "the Google Mobile Ads SDK is present but no code asks for consent through the UMP SDK", ads.file, ads.line));
+    }
+  }
+  return out;
+}
+
+// Keep line numbers while dropping <!-- --> blocks.
+const stripXmlComments = (xml: string) => xml.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));

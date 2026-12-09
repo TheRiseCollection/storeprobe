@@ -5,6 +5,7 @@ import { text, json, sarif } from "./report.js";
 import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
 import { checkIos } from "./checks/ios.js";
+import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -16,6 +17,7 @@ options:
   --checks <list>        groups to run, comma separated: ${GROUPS.join(",")}
                          (default: every group that applies to <path>)
   --format <fmt>         text (default), json or sarif
+  --target-sdk <n>       lowest targetSdk Google Play accepts (default ${TARGET_SDK_FLOOR})
   -h, --help             show this help
 `;
 
@@ -29,6 +31,7 @@ const { values, positionals } = parseArgs({
   options: {
     checks: { type: "string" },
     format: { type: "string", default: "text" },
+    "target-sdk": { type: "string", default: String(TARGET_SDK_FLOOR) },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -41,6 +44,9 @@ if (values.help) {
 const [command, target] = positionals;
 if (command !== "check" || !target) fail("expected: storeprobe check <path>");
 if (!existsSync(target)) fail(`not found: ${target}`);
+
+const targetSdk = Number(values["target-sdk"]);
+if (!Number.isInteger(targetSdk)) fail(`--target-sdk must be a number, got ${values["target-sdk"]}`);
 
 const isDir = statSync(target).isDirectory();
 const applies: Record<string, boolean> = {
@@ -59,7 +65,7 @@ if (!report) fail(`unknown format: ${values.format}`);
 const findings: Finding[] = [];
 if (groups.includes("static")) {
   const files = walk(target);
-  findings.push(...checkIos(files));
+  findings.push(...checkIos(files), ...checkAndroid(files, targetSdk));
 }
 
 process.stdout.write(report(findings, target));

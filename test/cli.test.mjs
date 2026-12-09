@@ -37,3 +37,13 @@ test("a clean run exits 0 and json is valid", () => {
 test("exits 2 on an unknown format", () => {
   assert.equal(run("check", "test/fixtures/empty", "--format", "xml").status, 2);
 });
+
+test("exits 2 on a non-numeric --target-sdk", () => {
+  assert.equal(run("check", "test/fixtures/empty", "--target-sdk", "latest").status, 2);
+});
+
+test("exits 1 when a static check finds an error", () => {
+  const r = run("check", "test/fixtures/android-bad");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^error  android-target-sdk/m);
+});
