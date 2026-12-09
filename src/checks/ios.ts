@@ -46,6 +46,7 @@ const SOCIAL_LOGIN = /FBSDKLoginKit|FacebookLogin|GoogleSignIn|react-native-fbsd
 const APPLE_LOGIN = /ASAuthorizationAppleIDProvider|AuthenticationServices|apple-sign-in|apple-authentication|sign_in_with_apple|com\.apple\.developer\.applesignin/;
 const SIGN_UP = /createUser\s*\(\s*withEmail|createUserWithEmailAndPassword|signUpWithEmail|auth\.signUp\s*\(/;
 const DELETE_ACCOUNT = /deleteAccount|delete_account|deleteUser|deleteMyAccount|accountDeletion|account-deletion|currentUser\??\.delete\s*\(/i;
+const ATT_CALL = /requestTrackingAuthorization|ATTrackingManager|AppTrackingTransparency|app-tracking-transparency|app_tracking_transparency|requestTrackingPermission|react-native-tracking-transparency/;
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
 
 export function checkIos(files: string[]): Finding[] {
@@ -119,6 +120,13 @@ export function checkIos(files: string[]): Finding[] {
   const signUp = firstHit(appCode, SIGN_UP);
   if (signUp && !firstHit(appCode, DELETE_ACCOUNT)) {
     out.push(finding("ios-account-deletion", "the app creates accounts but no code deletes one", signUp.file, signUp.line));
+  }
+
+  if (has("NSUserTrackingUsageDescription")) {
+    const callers = files.filter((f) => (SOURCES.test(f) || IOS_DEPS.includes(basename(f))) && !isTestTarget(f));
+    if (!firstHit(callers, ATT_CALL, (t) => t)) {
+      out.push(finding("ios-att-call", "NSUserTrackingUsageDescription is set but nothing asks for tracking permission", plistFile));
+    }
   }
   return out;
 }
