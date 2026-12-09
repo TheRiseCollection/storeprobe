@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 31 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 32 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -46,6 +46,7 @@ storeprobe has 31 rules in 4 groups. Every finding prints its rule id, so you ca
 | `ios-background-modes` | static | warn | Apple | Background modes are backed by code that uses them | [2.5.4](https://developer.apple.com/app-store/review/guidelines/#software-requirements) |
 | `ios-ats-arbitrary-loads` | static | warn | Apple | App Transport Security is not switched off | [App Transport Security](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) |
 | `dev-server-url` | static | error | Apple and Google | The app config does not point at a local or staging server | [2.1](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
+| `android-exported` | static | error | Google | Components with an intent filter say if they are exported | [Android 12 exported](https://developer.android.com/about/versions/12/behavior-changes-12#exported) |
 
 ## Limits
 

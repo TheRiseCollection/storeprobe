@@ -208,6 +208,12 @@ const list: Rule[] = [
     title: "The app config does not point at a local or staging server",
     fix: "Remove server.url from capacitor.config before the release build, so the app loads its bundled files instead of your dev machine.",
   },
+  {
+    id: "android-exported", severity: "error", group: "static", store: "Google", guideline: "Android 12 exported",
+    url: "https://developer.android.com/about/versions/12/behavior-changes-12#exported",
+    title: "Components with an intent filter say if they are exported",
+    fix: "Add android:exported=\"true\" to the activity, service or receiver that other apps start, and \"false\" to the rest. The build fails on Android 12 and later without it.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
