@@ -1,3 +1,6 @@
+<img src="assets/icon.svg" width="64" height="64" alt="storeprobe icon">
+
+
 # storeprobe
 
 storeprobe checks an iOS or Android app for the things App Review and Google Play reject apps over. Run it before you submit.
