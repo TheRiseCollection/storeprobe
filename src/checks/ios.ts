@@ -1,6 +1,6 @@
 import { basename, dirname } from "node:path";
 import { finding, type Finding } from "../rules.js";
-import { findAdsSdk, firstHit, read } from "../project.js";
+import { findAdsSdk, firstHit, lineAt, read, stripComments } from "../project.js";
 
 // Native API -> the Info.plist purpose strings that satisfy it (any one of them).
 const PERMISSION_APIS: [RegExp, string[]][] = [
@@ -40,7 +40,34 @@ const REASON_APIS: [RegExp, string][] = [
   [/\bactiveInputModes\b/, "NSPrivacyAccessedAPICategoryActiveKeyboards"],
 ];
 
+const IOS_DEPS = ["Podfile", "Package.swift", "project.pbxproj", "package.json", "pubspec.yaml"];
+const SOURCES = /\.(swift|m|mm|ts|tsx|js|jsx|dart)$/;
+const SOCIAL_LOGIN = /FBSDKLoginKit|FacebookLogin|GoogleSignIn|react-native-fbsdk-next|@react-native-google-signin\/google-signin|@codetrix-studio\/capacitor-google-auth|@capacitor-community\/facebook-login|google_sign_in|flutter_facebook_auth/;
+const APPLE_LOGIN = /ASAuthorizationAppleIDProvider|AuthenticationServices|apple-sign-in|apple-authentication|sign_in_with_apple|com\.apple\.developer\.applesignin/;
+const SIGN_UP = /createUser\s*\(\s*withEmail|createUserWithEmailAndPassword|signUpWithEmail|auth\.signUp\s*\(/;
+const DELETE_ACCOUNT = /deleteAccount|delete_account|deleteUser|deleteMyAccount|accountDeletion|account-deletion|currentUser\??\.delete\s*\(/i;
+const ATT_CALL = /requestTrackingAuthorization|ATTrackingManager|AppTrackingTransparency|app-tracking-transparency|app_tracking_transparency|requestTrackingPermission|react-native-tracking-transparency/;
+// Background mode -> native API that needs it. Native-only projects are checked: a plugin or Flutter package hides the call.
+const BACKGROUND_APIS: Record<string, RegExp> = {
+  audio: /\bAVAudioSession\b|\bAVAudioPlayer\b|\bAVPlayer\b|\bAVAudioEngine\b|\bAVSpeechSynthesizer\b/,
+  location: /\bCLLocationManager\b/,
+  voip: /\bPKPushRegistry\b|\bCXProvider\b/,
+  "bluetooth-central": /\bCBCentralManager\b/,
+};
+const DEV_HOST = /localhost|127\.0\.0\.1|0\.0\.0\.0|\/\/10\.\d+\.\d+\.\d+|192\.168\.|\/\/172\.(1[6-9]|2\d|3[01])\.|\.local\b|ngrok|staging|\/\/dev\./i;
+const SERVER_URL = /\bserver["']?\s*:\s*\{[^}]*?\burl["']?\s*:\s*["']([^"']+)["']/;
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
+
+// Runs on iOS and Android projects alike: the Capacitor config is shared.
+export function checkDevServer(files: string[]): Finding[] {
+  const out: Finding[] = [];
+  for (const f of files.filter((f) => /^capacitor\.config\.(json|ts|js)$/.test(basename(f)))) {
+    const text = stripComments(read(f));
+    const m = SERVER_URL.exec(text);
+    if (m && DEV_HOST.test(m[1])) out.push(finding("dev-server-url", `server.url is ${m[1]}, a dev or staging address`, f, lineAt(text, m.index)));
+  }
+  return out;
+}
 
 export function checkIos(files: string[]): Finding[] {
   const plists = files.filter((f) => basename(f) === "Info.plist" && !isTestTarget(f))
@@ -100,6 +127,37 @@ export function checkIos(files: string[]): Finding[] {
   }
   if (plists.length && !has("ITSAppUsesNonExemptEncryption")) {
     out.push(finding("ios-export-compliance", "ITSAppUsesNonExemptEncryption is not set", plistFile));
+  }
+
+  const deps = files.filter((f) => IOS_DEPS.includes(basename(f)));
+  const social = firstHit(deps, SOCIAL_LOGIN, (t) => t);
+  const appleLogin = firstHit([...deps, ...files.filter((f) => SOURCES.test(f) || f.endsWith(".entitlements"))], APPLE_LOGIN, (t) => t);
+  if (social && !appleLogin) {
+    out.push(finding("ios-siwa", `${social.match} offers a third-party login but nothing offers Sign in with Apple`, social.file, social.line));
+  }
+
+  const appCode = files.filter((f) => SOURCES.test(f) && !isTestTarget(f));
+  const signUp = firstHit(appCode, SIGN_UP);
+  if (signUp && !firstHit(appCode, DELETE_ACCOUNT)) {
+    out.push(finding("ios-account-deletion", "the app creates accounts but no code deletes one", signUp.file, signUp.line));
+  }
+
+  if (has("NSUserTrackingUsageDescription")) {
+    const callers = files.filter((f) => (SOURCES.test(f) || IOS_DEPS.includes(basename(f))) && !isTestTarget(f));
+    if (!firstHit(callers, ATT_CALL, (t) => t)) {
+      out.push(finding("ios-att-call", "NSUserTrackingUsageDescription is set but nothing asks for tracking permission", plistFile));
+    }
+  }
+
+  const hybrid = files.some((f) => ["package.json", "pubspec.yaml"].includes(basename(f)));
+  const modes = plists.flatMap((f) => [...(/<key>UIBackgroundModes<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(read(f))?.[1] ?? "").matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1]));
+  for (const mode of hybrid ? [] : modes) {
+    const re = BACKGROUND_APIS[mode];
+    if (re && !firstHit(sources, re)) out.push(finding("ios-background-modes", `UIBackgroundModes lists ${mode} but no source file uses it`, plistFile));
+  }
+
+  for (const f of plists) {
+    if (/<key>NSAllowsArbitraryLoads<\/key>\s*<true\s*\/>/.test(read(f))) out.push(finding("ios-ats-arbitrary-loads", "NSAllowsArbitraryLoads is true, so App Transport Security is off for every host", f));
   }
   return out;
 }

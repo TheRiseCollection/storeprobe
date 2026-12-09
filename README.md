@@ -26,7 +26,7 @@ error  ios-usage-string  ScanView.swift:9
        see: Apple 5.1.1
 ```
 
-There are 25 rules so far. [docs/rules.md](docs/rules.md) lists them all, each with a link to the Apple or Google rule behind it.
+There are 37 rules so far. [docs/rules.md](docs/rules.md) lists them all, each with a link to the Apple or Google rule behind it.
 
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
