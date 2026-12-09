@@ -172,6 +172,78 @@ const list: Rule[] = [
     title: "Buttons and links are at least 44 by 44 points",
     fix: "Give the control a hit area of at least 44 by 44 CSS pixels with padding or min-width and min-height.",
   },
+  {
+    id: "ios-siwa", severity: "warn", group: "static", store: "Apple", guideline: "4.8",
+    url: `${APPLE_GUIDELINES}#login-services`,
+    title: "Apps with social login also offer Sign in with Apple",
+    fix: "Add Sign in with Apple, or another login that keeps the email private and limits data to name and email. Skip only if the app is in a 4.8 exception, such as a company-only sign-in.",
+  },
+  {
+    id: "ios-account-deletion", severity: "warn", group: "static", store: "Apple", guideline: "5.1.1(v)",
+    url: `${APPLE_GUIDELINES}#data-collection-and-storage`,
+    title: "Apps with sign-up let the user delete the account in the app",
+    fix: "Add a Delete account button in settings that removes the account and its data. A link to a web page is not enough on iOS.",
+  },
+  {
+    id: "ios-att-call", severity: "warn", group: "static", store: "Apple", guideline: "5.1.2",
+    url: "https://developer.apple.com/documentation/apptrackingtransparency/attrackingmanager/requesttrackingauthorization(completionhandler:)",
+    title: "NSUserTrackingUsageDescription goes with a tracking prompt",
+    fix: "Call ATTrackingManager.requestTrackingAuthorization before tracking, or delete the NSUserTrackingUsageDescription key if the app does not track.",
+  },
+  {
+    id: "ios-background-modes", severity: "warn", group: "static", store: "Apple", guideline: "2.5.4",
+    url: `${APPLE_GUIDELINES}#software-requirements`,
+    title: "Background modes are backed by code that uses them",
+    fix: "Remove the UIBackgroundModes entry the app does not need. Apple rejects apps that declare audio, location or voip and never use it.",
+  },
+  {
+    id: "ios-ats-arbitrary-loads", severity: "warn", group: "static", store: "Apple", guideline: "App Transport Security",
+    url: "https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads",
+    title: "App Transport Security is not switched off",
+    fix: "Delete NSAllowsArbitraryLoads and serve the app over HTTPS. If one host needs HTTP, add it under NSExceptionDomains and justify it in App Store Connect.",
+  },
+  {
+    id: "dev-server-url", severity: "error", group: "static", store: "Apple and Google", guideline: "2.1",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "The app config does not point at a local or staging server",
+    fix: "Remove server.url from capacitor.config before the release build, so the app loads its bundled files instead of your dev machine.",
+  },
+  {
+    id: "android-exported", severity: "error", group: "static", store: "Google", guideline: "Android 12 exported",
+    url: "https://developer.android.com/about/versions/12/behavior-changes-12#exported",
+    title: "Components with an intent filter say if they are exported",
+    fix: "Add android:exported=\"true\" to the activity, service or receiver that other apps start, and \"false\" to the rest. The build fails on Android 12 and later without it.",
+  },
+  {
+    id: "android-cleartext", severity: "warn", group: "static", store: "Google", guideline: "Network security config",
+    url: "https://developer.android.com/privacy-and-security/security-config",
+    title: "Cleartext HTTP traffic stays off",
+    fix: "Delete android:usesCleartextTraffic=\"true\" and use HTTPS. If one host needs HTTP, allow only that domain in a network security config.",
+  },
+  {
+    id: "android-restricted-permission", severity: "warn", group: "static", store: "Google", guideline: "Sensitive permissions",
+    url: "https://support.google.com/googleplay/android-developer/answer/9888170",
+    title: "Restricted permissions need a Play Console declaration",
+    fix: "Remove the permission if a normal API does the job (photo picker, package visibility queries, the system dialer). Otherwise fill in the permission declaration form in Play Console before you submit.",
+  },
+  {
+    id: "android-fgs-type", severity: "error", group: "static", store: "Google", guideline: "Foreground service types",
+    url: "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+    title: "Foreground services declare a type",
+    fix: "Add android:foregroundServiceType (for example dataSync) to the <service> and the matching FOREGROUND_SERVICE_* permission. Without a type the app crashes on Android 14 and later when the service starts.",
+  },
+  {
+    id: "android-debuggable", severity: "error", group: "static", store: "Google", guideline: "Release build",
+    url: "https://developer.android.com/guide/topics/manifest/application-element#debug",
+    title: "The release build is not debuggable",
+    fix: "Remove android:debuggable from the manifest and debuggable true from the release build type. Gradle sets it for debug builds only.",
+  },
+  {
+    id: "artifact-16kb-page", severity: "error", group: "artifact", store: "Google", guideline: "16 KB page size",
+    url: "https://developer.android.com/guide/practices/page-sizes",
+    title: "Native libraries support 16 KB memory pages",
+    fix: "Build with AGP 8.5.1 or newer and NDK r28 or newer, or add -Wl,-z,max-page-size=16384 to the linker flags, and update any prebuilt .so files. Google Play blocks updates without it from 1 February 2027.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
