@@ -30,4 +30,6 @@ There are 25 rules so far. [docs/rules.md](docs/rules.md) lists them all, each w
 
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
+If a fastlane metadata folder exists, it also checks text lengths and screenshot sizes against the App Store and Google Play limits.
+
 MIT licensed.
