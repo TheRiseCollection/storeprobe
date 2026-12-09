@@ -1,0 +1,118 @@
+name: storeprobe
+description: Check an app against App Store and Google Play rules before you submit it.
+author: TheRiseCollection
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  path:
+    description: Project folder, web build folder, or an .ipa, .aab or .apk.
+    default: "."
+  args:
+    description: Extra CLI options, split on spaces. Example "--web dist --privacy-url https://example.com/privacy".
+    default: ""
+  format:
+    description: text, json, sarif or junit.
+    default: text
+  upload-sarif:
+    description: Upload the report to GitHub code scanning. Needs format sarif and the security-events write permission.
+    default: "false"
+  node-version:
+    description: Node version to run storeprobe with.
+    default: "22"
+
+outputs:
+  report:
+    description: Path to the report file.
+    value: ${{ steps.run.outputs.report }}
+  exit-code:
+    description: 0 nothing at or above --fail-on, 1 something at or above it, 2 bad usage, bad config or the check failed.
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Build storeprobe
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --include=dev --no-audit --no-fund --loglevel=error
+        npm run build --silent
+
+    - name: Decide if Chromium is needed
+      id: browser
+      shell: bash
+      env:
+        SP_PATH: ${{ inputs.path }}
+        SP_ARGS: ${{ inputs.args }}
+      run: |
+        # pages and runtime checks load pages in Chromium; static and artifact checks do not.
+        # Look at the args and the config file, since either can turn them on.
+        cfg=storeprobe.config.json
+        set -- $SP_ARGS
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            --config) cfg=$2 ;;
+            --config=*) cfg=${1#--config=} ;;
+          esac
+          shift
+        done
+        need=false
+        case " $SP_ARGS $(cat "$cfg" 2>/dev/null) " in
+          *--web*|*\"web\"*|*-url*|*pages*|*runtime*) need=true ;;
+        esac
+        if [ -d "$SP_PATH/www" ] || [ -d "$SP_PATH/dist" ]; then need=true; fi
+        echo "need=$need" >> "$GITHUB_OUTPUT"
+
+    - name: Install Chromium
+      if: steps.browser.outputs.need == 'true'
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npx playwright install --with-deps chromium
+
+    - name: Run storeprobe
+      id: run
+      shell: bash
+      env:
+        SP_CLI: ${{ github.action_path }}/dist/cli.js
+        SP_PATH: ${{ inputs.path }}
+        SP_ARGS: ${{ inputs.args }}
+        SP_FORMAT: ${{ inputs.format }}
+        SP_UPLOAD: ${{ inputs.upload-sarif }}
+      run: |
+        if [ "$SP_UPLOAD" = "true" ] && [ "$SP_FORMAT" != "sarif" ]; then
+          echo "::error::upload-sarif needs format: sarif"
+          exit 2
+        fi
+        case "$SP_FORMAT" in
+          junit) ext=xml ;;
+          text) ext=txt ;;
+          *) ext=$SP_FORMAT ;;
+        esac
+        report="$RUNNER_TEMP/storeprobe.$ext"
+        set +e
+        # SP_ARGS is left unquoted on purpose so it splits into separate options.
+        node "$SP_CLI" check "$SP_PATH" --format "$SP_FORMAT" $SP_ARGS > "$report"
+        code=$?
+        set -e
+        cat "$report"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF
+      if: inputs.upload-sarif == 'true' && steps.run.outputs.exit-code != '2'
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.run.outputs.report }}
+        category: storeprobe
+
+    - name: Fail on errors
+      shell: bash
+      env:
+        CODE: ${{ steps.run.outputs.exit-code }}
+      run: exit "$CODE"
