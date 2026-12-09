@@ -93,7 +93,15 @@ try {
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
   if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
-  if (groups.includes("runtime")) findings.push(...await checkRuntime(web!));
+  if (groups.includes("runtime")) {
+    try {
+      findings.push(...await checkRuntime(web!));
+    } catch (e) {
+      // Runtime that was picked by itself must not break a static-only setup with no browser.
+      if (values.web || values.checks || !/Executable doesn't exist/.test((e as Error).message)) throw e;
+      process.stderr.write("storeprobe: skipped runtime checks, Chromium is not installed (npx playwright install chromium)\n");
+    }
+  }
 } catch (e) {
   process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
   process.exit(2);
