@@ -12,12 +12,14 @@ import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
 import { init } from "./init.js";
 import { applyBaseline, writeBaseline } from "./baseline.js";
+import { explain } from "./explain.js";
 import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
 const USAGE = `usage: storeprobe check <path> [options]
        storeprobe init [--force]   write a starter ${CONFIG_FILE} and a GitHub workflow
+       storeprobe explain <rule-id>   what a rule checks, why, and how to fix it
 
   <path>                 project folder, web build folder, or an .ipa, .aab or .apk
 
@@ -86,6 +88,13 @@ if (flags.help) {
 
 if (positionals[0] === "init") {
   process.stdout.write(init(".", Boolean(flags.force)).join("\n") + "\n");
+  process.exit(0);
+}
+
+if (positionals[0] === "explain") {
+  const out = positionals[1] && explain(positionals[1]);
+  if (!out) fail(positionals[1] ? `unknown rule: ${positionals[1]} (docs/rules.md lists them)` : "expected: storeprobe explain <rule-id>");
+  process.stdout.write(out);
   process.exit(0);
 }
 
