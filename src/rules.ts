@@ -196,6 +196,12 @@ const list: Rule[] = [
     title: "Background modes are backed by code that uses them",
     fix: "Remove the UIBackgroundModes entry the app does not need. Apple rejects apps that declare audio, location or voip and never use it.",
   },
+  {
+    id: "ios-ats-arbitrary-loads", severity: "warn", group: "static", store: "Apple", guideline: "App Transport Security",
+    url: "https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads",
+    title: "App Transport Security is not switched off",
+    fix: "Delete NSAllowsArbitraryLoads and serve the app over HTTPS. If one host needs HTTP, add it under NSExceptionDomains and justify it in App Store Connect.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
