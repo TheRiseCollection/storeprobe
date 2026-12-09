@@ -52,3 +52,11 @@ test("a screen that is one flat color is flagged", async () => {
   const found = await checkRuntime(fixture("web-blank"));
   assert.ok(found.some((f) => f.rule.id === "runtime-blank-screen"));
 });
+
+test("placeholder text on screen is flagged, a to-do app and hidden text are not", async () => {
+  const found = await checkRuntime(fixture("web-placeholder"));
+  assert.deepEqual(found.map((f) => f.message), [
+    'placeholder text on screen: "Lorem ipsum dolor sit amet"',
+    'placeholder text on screen: "TODO: write the onboarding copy"',
+  ]);
+});

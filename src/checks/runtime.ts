@@ -44,6 +44,18 @@ function serve(dir: string) {
   });
 }
 
+// Visible text nodes that look unfinished. TODO is case-sensitive so a to-do app is not flagged.
+const PLACEHOLDERS = `(() => {
+  const out = [];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n && out.length < 3; n = walk.nextNode()) {
+    const text = n.textContent.trim(), el = n.parentElement;
+    if (!text || !el || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName) || !el.checkVisibility()) continue;
+    if (/lorem ipsum/i.test(text) || /\\b(TODO|FIXME)\\b/.test(text) || /^(test|placeholder)$/i.test(text)) out.push(text.slice(0, 60));
+  }
+  return out;
+})()`;
+
 // True when every pixel of a PNG is close to the first one. It is decoded in a fresh about:blank
 // tab, so the app's own Content-Security-Policy cannot block the data: URL.
 async function oneColor(context: BrowserContext, png: Buffer): Promise<boolean> {
@@ -117,6 +129,9 @@ export async function checkRuntime(dir: string): Promise<Finding[]> {
         if (url && listed(PAYMENTS, url.hostname)) {
           add("runtime-external-checkout", `a link goes to an outside checkout: ${url.origin + url.pathname}`, url.origin + url.pathname);
         }
+      }
+      for (const text of (await page.evaluate(PLACEHOLDERS)) as string[]) {
+        add("runtime-placeholder-text", `placeholder text on screen: "${text}"`, dir);
       }
       await page.waitForTimeout(SETTLE);
       if (await oneColor(context, await page.screenshot())) {
