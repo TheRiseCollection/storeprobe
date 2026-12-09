@@ -10,3 +10,8 @@ test("ios-siwa fails on the bad fixture and passes on the good one", () => {
   assert.ok(has("ios-siwa-bad", "ios-siwa"));
   assert.ok(!has("ios-siwa-good", "ios-siwa"));
 });
+
+test("ios-account-deletion fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("ios-account-deletion-bad", "ios-account-deletion"));
+  assert.ok(!has("ios-account-deletion-good", "ios-account-deletion"));
+});

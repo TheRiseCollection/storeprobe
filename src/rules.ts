@@ -178,6 +178,12 @@ const list: Rule[] = [
     title: "Apps with social login also offer Sign in with Apple",
     fix: "Add Sign in with Apple, or another login that keeps the email private and limits data to name and email. Skip only if the app is in a 4.8 exception, such as a company-only sign-in.",
   },
+  {
+    id: "ios-account-deletion", severity: "warn", group: "static", store: "Apple", guideline: "5.1.1(v)",
+    url: `${APPLE_GUIDELINES}#data-collection-and-storage`,
+    title: "Apps with sign-up let the user delete the account in the app",
+    fix: "Add a Delete account button in settings that removes the account and its data. A link to a web page is not enough on iOS.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
