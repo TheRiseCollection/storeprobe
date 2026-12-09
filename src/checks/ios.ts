@@ -1,4 +1,4 @@
-import { basename, dirname } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { finding, type Finding } from "../rules.js";
 import { findAdsSdk, firstHit, read } from "../project.js";
 
@@ -43,9 +43,14 @@ const REASON_APIS: [RegExp, string][] = [
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
 
 export function checkIos(files: string[]): Finding[] {
-  const plists = files.filter((f) => basename(f) === "Info.plist" && !isTestTarget(f))
-    .filter((f) => /CFBundleExecutable|CFBundleIdentifier/.test(read(f)) && !read(f).includes("NSExtension"));
   const pbxprojs = files.filter((f) => f.endsWith(".pbxproj"));
+  // A partial plist (GENERATE_INFOPLIST_FILE) has no bundle keys but is still the app's, if a project points at it.
+  const referenced = new Set<string>();
+  for (const pbx of pbxprojs) {
+    for (const m of read(pbx).matchAll(/INFOPLIST_FILE = "?([^";]+)"?;/g)) referenced.add(resolve(dirname(dirname(pbx)), m[1]));
+  }
+  const plists = files.filter((f) => basename(f) === "Info.plist" && !isTestTarget(f))
+    .filter((f) => (/CFBundleExecutable|CFBundleIdentifier/.test(read(f)) || referenced.has(resolve(f))) && !read(f).includes("NSExtension"));
   if (!plists.length && !pbxprojs.length) return [];
 
   // Keys can live in Info.plist or, in newer Xcode projects, as INFOPLIST_KEY_ build settings.

@@ -57,3 +57,13 @@ test("an Xcode-managed Swift package counts as an ads SDK", () => {
   });
   assert.ok(check(dir).some((f) => f.rule.id === "admob-app-id"));
 });
+
+test("a partial Info.plist that a project points at still supplies purpose strings", () => {
+  const dir = tempProject({
+    "App/Info.plist": "<dict><key>NSLocationWhenInUseUsageDescription</key><string>Show meets near you.</string><key>NSCalendarsWriteOnlyAccessUsageDescription</key><string>Add a meet.</string></dict>",
+    "App.xcodeproj/project.pbxproj": "INFOPLIST_FILE = App/Info.plist;\nGENERATE_INFOPLIST_FILE = YES;\n",
+    "App/Loc.swift": "import CoreLocation\nlet m = CLLocationManager()\n",
+    "App/Cal.swift": "import EventKit\nlet s = EKEventStore()\n",
+  });
+  assert.deepEqual(check(dir).filter((f) => f.rule.id === "ios-usage-string"), []);
+});
