@@ -7,6 +7,7 @@ import { walk } from "./project.js";
 import { checkIos } from "./checks/ios.js";
 import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
 import { checkArtifact } from "./checks/artifact.js";
+import { checkPages, findAccounts } from "./checks/pages.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -19,6 +20,9 @@ options:
                          (default: every group that applies to <path>)
   --format <fmt>         text (default), json or sarif
   --target-sdk <n>       lowest targetSdk Google Play accepts (default ${TARGET_SDK_FLOOR})
+  --privacy-url <url>    privacy policy page to load and check (runs the pages group)
+  --support-url <url>    support page to load and check
+  --deletion-url <url>   account deletion page to load and check
   -h, --help             show this help
 `;
 
@@ -33,6 +37,9 @@ const { values, positionals } = parseArgs({
     checks: { type: "string" },
     format: { type: "string", default: "text" },
     "target-sdk": { type: "string", default: String(TARGET_SDK_FLOOR) },
+    "privacy-url": { type: "string" },
+    "support-url": { type: "string" },
+    "deletion-url": { type: "string" },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -49,10 +56,16 @@ if (!existsSync(target)) fail(`not found: ${target}`);
 const targetSdk = Number(values["target-sdk"]);
 if (!Number.isInteger(targetSdk)) fail(`--target-sdk must be a number, got ${values["target-sdk"]}`);
 
+const urls = { privacy: values["privacy-url"], support: values["support-url"], deletion: values["deletion-url"] };
+for (const [name, url] of Object.entries(urls)) {
+  if (url && !URL.canParse(url)) fail(`--${name}-url must be a full URL, got ${url}`);
+}
+
 const isDir = statSync(target).isDirectory();
 const applies: Record<string, boolean> = {
   static: isDir,
   artifact: !isDir && /\.(ipa|aab|apk)$/i.test(target),
+  pages: Object.values(urls).some(Boolean),
 };
 const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS.filter((g) => applies[g]);
 for (const g of groups) {
@@ -71,6 +84,7 @@ try {
     findings.push(...checkIos(files), ...checkAndroid(files, targetSdk));
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
+  if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
 } catch (e) {
   process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
   process.exit(2);

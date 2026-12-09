@@ -100,6 +100,30 @@ const list: Rule[] = [
     title: "The built app carries its AdMob app ID",
     fix: "Set GADApplicationIdentifier in Info.plist, or the com.google.android.gms.ads.APPLICATION_ID meta-data in AndroidManifest.xml, and rebuild. The SDK stops the app at launch without it.",
   },
+  {
+    id: "pages-privacy-policy", severity: "error", group: "pages", store: "Apple and Google", guideline: "5.1.1(i), User Data",
+    url: `${APPLE_GUIDELINES}#data-collection-and-storage`,
+    title: "The privacy policy URL loads over HTTPS and shows a real policy",
+    fix: "Serve the policy as a public HTTPS page that returns 200 without a login, with the full text in the page (not a PDF, a parked domain or an app shell that never renders).",
+  },
+  {
+    id: "pages-support-url", severity: "error", group: "pages", store: "Apple", guideline: "1.5",
+    url: `${APPLE_GUIDELINES}#developer-information`,
+    title: "The support URL loads and shows a way to contact you",
+    fix: "Point the support URL at a public page that returns 200 and shows an email address, a mailto or tel link, or a contact form.",
+  },
+  {
+    id: "pages-account-deletion", severity: "error", group: "pages", store: "Apple and Google", guideline: "Account deletion, 5.1.1(v)",
+    url: "https://support.google.com/googleplay/android-developer/answer/13327111",
+    title: "Apps with accounts link a working account deletion page",
+    fix: "Publish a page that explains how to delete the account and its data without reinstalling the app, enter it in Play Console Data safety, and pass it with --deletion-url.",
+  },
+  {
+    id: "pages-redirect", severity: "warn", group: "pages", store: "Apple and Google", guideline: "User Data",
+    url: "https://support.google.com/googleplay/android-developer/answer/10144311",
+    title: "Store page URLs do not redirect to another host",
+    fix: "Enter the final URL in App Store Connect and Play Console, so reviewers land on your own domain.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
