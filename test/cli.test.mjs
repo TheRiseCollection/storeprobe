@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
+const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+
+test("prints usage with --help", () => {
+  const r = run("--help");
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /usage: storeprobe check <path>/);
+});
+
+test("exits 2 without a command", () => {
+  assert.equal(run().status, 2);
+});
+
+test("exits 2 on a missing path", () => {
+  const r = run("check", "no/such/dir");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /not found/);
+});
+
+test("exits 2 on an unknown check group", () => {
+  const r = run("check", ".", "--checks", "static,vibes");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /unknown check group: vibes/);
+});

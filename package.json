@@ -1,0 +1,31 @@
+{
+  "name": "storeprobe",
+  "version": "0.1.0",
+  "description": "Check an app against App Store and Google Play rules before you submit it.",
+  "type": "module",
+  "bin": {
+    "storeprobe": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc && node --test \"test/*.test.mjs\""
+  },
+  "keywords": [
+    "app-store",
+    "google-play",
+    "app-review",
+    "capacitor",
+    "playwright",
+    "preflight"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
