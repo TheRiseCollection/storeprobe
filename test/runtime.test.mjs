@@ -1,0 +1,43 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { checkRuntime } from "../dist/checks/runtime.js";
+import { fixture } from "./helpers.mjs";
+
+const ids = async (name) => (await checkRuntime(fixture(name))).map((f) => f.rule.id);
+
+test("a clean site that waits for consent passes", async () => {
+  assert.deepEqual(await ids("web-clean"), []);
+});
+
+test("a tracker on load is flagged once across both devices", async () => {
+  const found = await checkRuntime(fixture("web-tracker"));
+  assert.deepEqual(found.map((f) => f.rule.id), ["runtime-tracker-before-consent"]);
+  assert.match(found[0].message, /www\.googletagmanager\.com/);
+});
+
+test("a plain http load is flagged", async () => {
+  assert.deepEqual(await ids("web-http"), ["runtime-insecure-load"]);
+});
+
+test("an uncaught exception on load is flagged", async () => {
+  const found = await checkRuntime(fixture("web-throw"));
+  assert.deepEqual(found.map((f) => f.rule.id), ["runtime-page-error"]);
+  assert.match(found[0].message, /TypeError/);
+});
+
+test("a link to an outside checkout is flagged", async () => {
+  assert.deepEqual(await ids("web-checkout"), ["runtime-external-checkout"]);
+});
+
+test("the CLI runs runtime checks with --web and exits 1 on an error", () => {
+  const r = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/empty", "--web", "test/fixtures/web-http"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^error  runtime-insecure-load/m);
+});
+
+test("the CLI exits 2 when --web is not a folder", () => {
+  const r = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/empty", "--web", "no/such/dir"], { encoding: "utf8" });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--web must be a folder/);
+});
