@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 37 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -26,6 +26,10 @@ storeprobe has 37 rules in 4 groups. Every finding prints its rule id, so you ca
 | `android-ad-id-unused` | static | warn | Google | AD_ID is only declared when something uses it | [Advertising ID](https://support.google.com/googleplay/android-developer/answer/6048248) |
 | `android-target-sdk` | static | error | Google | targetSdk meets the Google Play floor | [Target API level](https://developer.android.com/google/play/requirements/target-sdk) |
 | `android-ump-consent` | static | error | Google | Apps with AdMob ask for consent before loading ads | [EU user consent policy](https://developers.google.com/admob/android/privacy) |
+| `metadata-ios-length` | static | error | Apple | fastlane iOS metadata fits the App Store Connect limits | [Field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
+| `metadata-play-length` | static | error | Google | fastlane Play metadata fits the Google Play limits | [Store listing limits](https://support.google.com/googleplay/android-developer/answer/9859152) |
+| `metadata-ios-screenshot-size` | static | warn | Apple | fastlane iOS screenshots have a size App Store Connect accepts | [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) |
+| `metadata-play-screenshot-size` | static | warn | Google | fastlane Play screenshots have a size Google Play accepts | [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151) |
 | `artifact-test-ad-id` | artifact | error | Apple and Google | The release build has no Google sample ad IDs | [AdMob test ads](https://developers.google.com/admob/android/test-ads) |
 | `artifact-admob-app-id` | artifact | error | Apple and Google | The built app carries its AdMob app ID | [AdMob setup](https://developers.google.com/admob/android/quick-start) |
 | `pages-privacy-policy` | pages | error | Apple and Google | The privacy policy URL loads over HTTPS and shows a real policy | [5.1.1(i), User Data](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) |
