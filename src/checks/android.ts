@@ -59,7 +59,8 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
 
     for (const c of xml.matchAll(COMPONENT)) {
       if (c[3]?.includes("<intent-filter") && !/android:exported\s*=/.test(c[2])) {
-        out.push(finding("android-exported", `<${c[1]}${/android:name="([^"]+)"/.exec(c[2])?.[0] ? " " + /android:name="([^"]+)"/.exec(c[2])![0] : ""}> has an intent filter but no android:exported`, file, lineAt(xml, c.index)));
+        const name = /android:name="([^"]+)"/.exec(c[2])?.[1] ?? "";
+        out.push(finding("android-exported", `<${c[1]} ${name}> has an intent filter but no android:exported`, file, lineAt(xml, c.index)));
       }
     }
 
