@@ -4,12 +4,8 @@ storeprobe checks an iOS or Android app for the things App Review and Google Pla
 
 It looks at permission strings, privacy manifests, AdMob IDs, targetSdk, your privacy and support pages, and what your web build does before anyone taps anything.
 
-It's not on npm yet, so run it from a clone:
-
 ```
-git clone https://github.com/TheRiseCollection/storeprobe
-cd storeprobe && npm install && npm run build
-node dist/cli.js check ../my-app
+npx storeprobe check ./my-app
 ```
 
 You can point it at a project folder, a web build, or an .ipa, .aab or .apk. The web checks need Chromium once: `npx playwright install chromium`.
