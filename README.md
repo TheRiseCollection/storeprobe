@@ -26,12 +26,13 @@ error  ios-usage-string  ScanView.swift:9
        see: Apple 5.1.1
 ```
 
-There are 37 rules so far. [docs/rules.md](docs/rules.md) lists them all, each with a link to the Apple or Google rule behind it.
+There are 41 rules so far. [docs/rules.md](docs/rules.md) lists them all, each with a link to the Apple or Google rule behind it.
 
 For CI there's a GitHub Action (`uses: TheRiseCollection/storeprobe@main`). [docs/ci.md](docs/ci.md) has setups for GitLab, Bitrise, Codemagic, CircleCI, Jenkins and Fastlane. Flags, output formats and the config file are in [docs/config.md](docs/config.md).
 
 `storeprobe init` writes a starter config and, if you have a .github folder, a workflow. It never overwrites a file without `--force`.
 To adopt it on an old app, run `--baseline storeprobe-baseline.json --update-baseline` once, then `--baseline storeprobe-baseline.json` to fail only on new findings. Findings match by rule and file, not line.
 `storeprobe explain <rule-id>` prints what a rule checks, why, the fix and the guideline link.
+If a fastlane metadata folder exists, it also checks text lengths and screenshot sizes against the App Store and Google Play limits.
 
 MIT licensed.
