@@ -40,6 +40,10 @@ const REASON_APIS: [RegExp, string][] = [
   [/\bactiveInputModes\b/, "NSPrivacyAccessedAPICategoryActiveKeyboards"],
 ];
 
+const IOS_DEPS = ["Podfile", "Package.swift", "project.pbxproj", "package.json", "pubspec.yaml"];
+const SOURCES = /\.(swift|m|mm|ts|tsx|js|jsx|dart)$/;
+const SOCIAL_LOGIN = /FBSDKLoginKit|FacebookLogin|GoogleSignIn|react-native-fbsdk-next|@react-native-google-signin\/google-signin|@codetrix-studio\/capacitor-google-auth|@capacitor-community\/facebook-login|google_sign_in|flutter_facebook_auth/;
+const APPLE_LOGIN = /ASAuthorizationAppleIDProvider|AuthenticationServices|apple-sign-in|apple-authentication|sign_in_with_apple|com\.apple\.developer\.applesignin/;
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
 
 export function checkIos(files: string[]): Finding[] {
@@ -100,6 +104,13 @@ export function checkIos(files: string[]): Finding[] {
   }
   if (plists.length && !has("ITSAppUsesNonExemptEncryption")) {
     out.push(finding("ios-export-compliance", "ITSAppUsesNonExemptEncryption is not set", plistFile));
+  }
+
+  const deps = files.filter((f) => IOS_DEPS.includes(basename(f)));
+  const social = firstHit(deps, SOCIAL_LOGIN, (t) => t);
+  const appleLogin = firstHit([...deps, ...files.filter((f) => SOURCES.test(f) || f.endsWith(".entitlements"))], APPLE_LOGIN, (t) => t);
+  if (social && !appleLogin) {
+    out.push(finding("ios-siwa", `${social.match} offers a third-party login but nothing offers Sign in with Apple`, social.file, social.line));
   }
   return out;
 }
