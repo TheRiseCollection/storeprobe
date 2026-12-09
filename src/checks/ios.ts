@@ -1,6 +1,6 @@
 import { basename, dirname } from "node:path";
 import { finding, type Finding } from "../rules.js";
-import { findAdsSdk, firstHit, read } from "../project.js";
+import { findAdsSdk, firstHit, lineAt, read, stripComments } from "../project.js";
 
 // Native API -> the Info.plist purpose strings that satisfy it (any one of them).
 const PERMISSION_APIS: [RegExp, string[]][] = [
@@ -54,7 +54,20 @@ const BACKGROUND_APIS: Record<string, RegExp> = {
   voip: /\bPKPushRegistry\b|\bCXProvider\b/,
   "bluetooth-central": /\bCBCentralManager\b/,
 };
+const DEV_HOST = /localhost|127\.0\.0\.1|0\.0\.0\.0|\/\/10\.\d+\.\d+\.\d+|192\.168\.|\/\/172\.(1[6-9]|2\d|3[01])\.|\.local\b|ngrok|staging|\/\/dev\./i;
+const SERVER_URL = /\bserver["']?\s*:\s*\{[^}]*?\burl["']?\s*:\s*["']([^"']+)["']/;
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
+
+// Runs on iOS and Android projects alike: the Capacitor config is shared.
+export function checkDevServer(files: string[]): Finding[] {
+  const out: Finding[] = [];
+  for (const f of files.filter((f) => /^capacitor\.config\.(json|ts|js)$/.test(basename(f)))) {
+    const text = stripComments(read(f));
+    const m = SERVER_URL.exec(text);
+    if (m && DEV_HOST.test(m[1])) out.push(finding("dev-server-url", `server.url is ${m[1]}, a dev or staging address`, f, lineAt(text, m.index)));
+  }
+  return out;
+}
 
 export function checkIos(files: string[]): Finding[] {
   const plists = files.filter((f) => basename(f) === "Info.plist" && !isTestTarget(f))

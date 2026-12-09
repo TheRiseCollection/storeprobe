@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 30 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 31 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -45,6 +45,7 @@ storeprobe has 30 rules in 4 groups. Every finding prints its rule id, so you ca
 | `ios-att-call` | static | warn | Apple | NSUserTrackingUsageDescription goes with a tracking prompt | [5.1.2](https://developer.apple.com/documentation/apptrackingtransparency/attrackingmanager/requesttrackingauthorization(completionhandler:)) |
 | `ios-background-modes` | static | warn | Apple | Background modes are backed by code that uses them | [2.5.4](https://developer.apple.com/app-store/review/guidelines/#software-requirements) |
 | `ios-ats-arbitrary-loads` | static | warn | Apple | App Transport Security is not switched off | [App Transport Security](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) |
+| `dev-server-url` | static | error | Apple and Google | The app config does not point at a local or staging server | [2.1](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
 
 ## Limits
 
