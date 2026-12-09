@@ -226,6 +226,12 @@ const list: Rule[] = [
     title: "Restricted permissions need a Play Console declaration",
     fix: "Remove the permission if a normal API does the job (photo picker, package visibility queries, the system dialer). Otherwise fill in the permission declaration form in Play Console before you submit.",
   },
+  {
+    id: "android-fgs-type", severity: "error", group: "static", store: "Google", guideline: "Foreground service types",
+    url: "https://developer.android.com/about/versions/14/changes/fgs-types-required",
+    title: "Foreground services declare a type",
+    fix: "Add android:foregroundServiceType (for example dataSync) to the <service> and the matching FOREGROUND_SERVICE_* permission. Without a type the app crashes on Android 14 and later when the service starts.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

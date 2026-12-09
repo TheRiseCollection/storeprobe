@@ -74,6 +74,10 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
       }
     }
 
+    if (/android\.permission\.FOREGROUND_SERVICE"/.test(xml) && /<service\b/.test(xml) && !/android:foregroundServiceType\s*=/.test(xml)) {
+      out.push(finding("android-fgs-type", "the app declares FOREGROUND_SERVICE but no <service> has android:foregroundServiceType", file));
+    }
+
     for (const m of xml.matchAll(/android:targetSdkVersion="(\d+)"/g)) {
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdkVersion is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(xml, m.index)));
     }
