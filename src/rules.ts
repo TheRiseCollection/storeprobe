@@ -124,6 +124,30 @@ const list: Rule[] = [
     title: "Store page URLs do not redirect to another host",
     fix: "Enter the final URL in App Store Connect and Play Console, so reviewers land on your own domain.",
   },
+  {
+    id: "runtime-tracker-before-consent", severity: "error", group: "runtime", store: "Apple and Google", guideline: "5.1.2",
+    url: `${APPLE_GUIDELINES}#data-use-and-sharing`,
+    title: "Tracking and analytics wait for consent",
+    fix: "Load analytics and ad scripts only after the user agrees: after the ATT prompt on iOS and the consent form in the EU.",
+  },
+  {
+    id: "runtime-insecure-load", severity: "error", group: "runtime", store: "Apple and Google", guideline: "App Transport Security",
+    url: "https://developer.apple.com/documentation/security/preventing-insecure-network-connections",
+    title: "Every request uses HTTPS",
+    fix: "Change the URL to https. iOS blocks plain http by default and Android 9+ blocks cleartext traffic, so the load fails in the app.",
+  },
+  {
+    id: "runtime-page-error", severity: "error", group: "runtime", store: "Apple and Google", guideline: "2.1",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "The app loads without uncaught errors",
+    fix: "Open the build in a browser with the console open, fix the error, and rebuild. A crash or blank screen at review is a rejection.",
+  },
+  {
+    id: "runtime-external-checkout", severity: "warn", group: "runtime", store: "Apple", guideline: "3.1.1",
+    url: `${APPLE_GUIDELINES}#in-app-purchase`,
+    title: "Digital goods are sold with in-app purchase",
+    fix: "Sell digital content and subscriptions with StoreKit or Google Play Billing. Outside checkout is fine for physical goods and services used outside the app.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
