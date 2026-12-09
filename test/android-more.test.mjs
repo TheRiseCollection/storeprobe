@@ -20,3 +20,8 @@ test("android-restricted-permission fails on the bad fixture and passes on the g
   assert.ok(has("android-restricted-permission-bad", "android-restricted-permission"));
   assert.ok(!has("android-restricted-permission-good", "android-restricted-permission"));
 });
+
+test("android-fgs-type fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("android-fgs-type-bad", "android-fgs-type"));
+  assert.ok(!has("android-fgs-type-good", "android-fgs-type"));
+});
