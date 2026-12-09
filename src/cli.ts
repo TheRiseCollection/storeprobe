@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { text, json, sarif } from "./report.js";
+import type { Finding } from "./rules.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -12,6 +13,7 @@ const USAGE = `usage: storeprobe check <path> [options]
 options:
   --checks <list>        groups to run, comma separated: ${GROUPS.join(",")}
                          (default: every group that applies to <path>)
+  --format <fmt>         text (default), json or sarif
   -h, --help             show this help
 `;
 
@@ -24,6 +26,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     checks: { type: "string" },
+    format: { type: "string", default: "text" },
     help: { type: "boolean", short: "h" },
   },
 });
@@ -40,4 +43,11 @@ if (!existsSync(target)) fail(`not found: ${target}`);
 const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS;
 for (const g of groups) if (!GROUPS.includes(g)) fail(`unknown check group: ${g}`);
 
-process.stdout.write(`checked ${resolve(target)}: no checks yet\n`);
+const reporters = { text, json, sarif };
+const report = reporters[values.format as keyof typeof reporters];
+if (!report) fail(`unknown format: ${values.format}`);
+
+const findings: Finding[] = [];
+
+process.stdout.write(report(findings, target));
+process.exit(findings.some((f) => f.rule.severity === "error") ? 1 : 0);

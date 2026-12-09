@@ -27,3 +27,13 @@ test("exits 2 on an unknown check group", () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /unknown check group: vibes/);
 });
+
+test("a clean run exits 0 and json is valid", () => {
+  const r = run("check", ".", "--format", "json");
+  assert.equal(r.status, 0);
+  assert.equal(JSON.parse(r.stdout).errors, 0);
+});
+
+test("exits 2 on an unknown format", () => {
+  assert.equal(run("check", ".", "--format", "xml").status, 2);
+});
