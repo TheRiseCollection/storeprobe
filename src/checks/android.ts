@@ -19,6 +19,13 @@ const IMPLIED_FEATURES: Record<string, string> = {
   "android.permission.NFC": "android.hardware.nfc",
 };
 
+const COMPONENT = /<(activity|activity-alias|service|receiver)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+// Permissions Google Play only allows after a declaration form in Play Console.
+const RESTRICTED = new Set([
+  "android.permission.QUERY_ALL_PACKAGES", "android.permission.MANAGE_EXTERNAL_STORAGE",
+  "android.permission.READ_SMS", "android.permission.SEND_SMS", "android.permission.RECEIVE_SMS", "android.permission.RECEIVE_MMS",
+  "android.permission.READ_CALL_LOG", "android.permission.WRITE_CALL_LOG", "android.permission.PROCESS_OUTGOING_CALLS",
+]);
 const AD_ID = "com.google.android.gms.permission.AD_ID";
 const CONSENT_CALL = /UserMessagingPlatform|requestConsentInfoUpdate|ConsentInformation|requestConsentInfo|showConsentForm|AdsConsent/;
 const GRADLE = ["build.gradle", "build.gradle.kts", "variables.gradle"];
@@ -50,6 +57,32 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
       }
     }
 
+    for (const c of xml.matchAll(COMPONENT)) {
+      if (c[3]?.includes("<intent-filter") && !/android:exported\s*=/.test(c[2])) {
+        const name = /android:name="([^"]+)"/.exec(c[2])?.[1] ?? "";
+        out.push(finding("android-exported", `<${c[1]} ${name}> has an intent filter but no android:exported`, file, lineAt(xml, c.index)));
+      }
+    }
+
+    for (const m of xml.matchAll(/android:usesCleartextTraffic\s*=\s*"true"/g)) {
+      out.push(finding("android-cleartext", "android:usesCleartextTraffic is true, so the whole app may use plain HTTP", file, lineAt(xml, m.index)));
+    }
+
+    for (const tag of tags) {
+      const name = /android:name="([^"]+)"/.exec(tag[0])?.[1] ?? "";
+      if (RESTRICTED.has(name) && !/tools:node="remove"/.test(tag[0])) {
+        out.push(finding("android-restricted-permission", `${name} needs a permission declaration in Play Console`, file, lineAt(xml, tag.index)));
+      }
+    }
+
+    if (/android\.permission\.FOREGROUND_SERVICE"/.test(xml) && /<service\b/.test(xml) && !/android:foregroundServiceType\s*=/.test(xml)) {
+      out.push(finding("android-fgs-type", "the app declares FOREGROUND_SERVICE but no <service> has android:foregroundServiceType", file));
+    }
+
+    for (const m of xml.matchAll(/android:debuggable\s*=\s*"true"/g)) {
+      out.push(finding("android-debuggable", "android:debuggable is true in the manifest, so release builds are debuggable", file, lineAt(xml, m.index)));
+    }
+
     for (const m of xml.matchAll(/android:targetSdkVersion="(\d+)"/g)) {
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdkVersion is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(xml, m.index)));
     }
@@ -57,6 +90,8 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
 
   for (const file of files.filter((f) => GRADLE.includes(basename(f)))) {
     const text = stripComments(read(file));
+    const release = /\brelease\s*\{[^}]*?\b(?:isDebuggable|debuggable)\s*(?:=\s*)?true\b/.exec(text);
+    if (release) out.push(finding("android-debuggable", "the release build type sets debuggable to true", file, lineAt(text, release.index)));
     for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*=?\s*(\d+)/g)) {
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdk is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(text, m.index)));
     }

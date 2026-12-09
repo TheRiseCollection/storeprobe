@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 25 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -26,6 +26,10 @@ storeprobe has 25 rules in 4 groups. Every finding prints its rule id, so you ca
 | `android-ad-id-unused` | static | warn | Google | AD_ID is only declared when something uses it | [Advertising ID](https://support.google.com/googleplay/android-developer/answer/6048248) |
 | `android-target-sdk` | static | error | Google | targetSdk meets the Google Play floor | [Target API level](https://developer.android.com/google/play/requirements/target-sdk) |
 | `android-ump-consent` | static | error | Google | Apps with AdMob ask for consent before loading ads | [EU user consent policy](https://developers.google.com/admob/android/privacy) |
+| `metadata-ios-length` | static | error | Apple | fastlane iOS metadata fits the App Store Connect limits | [Field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
+| `metadata-play-length` | static | error | Google | fastlane Play metadata fits the Google Play limits | [Store listing limits](https://support.google.com/googleplay/android-developer/answer/9859152) |
+| `metadata-ios-screenshot-size` | static | warn | Apple | fastlane iOS screenshots have a size App Store Connect accepts | [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) |
+| `metadata-play-screenshot-size` | static | warn | Google | fastlane Play screenshots have a size Google Play accepts | [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151) |
 | `artifact-test-ad-id` | artifact | error | Apple and Google | The release build has no Google sample ad IDs | [AdMob test ads](https://developers.google.com/admob/android/test-ads) |
 | `artifact-admob-app-id` | artifact | error | Apple and Google | The built app carries its AdMob app ID | [AdMob setup](https://developers.google.com/admob/android/quick-start) |
 | `pages-privacy-policy` | pages | error | Apple and Google | The privacy policy URL loads over HTTPS and shows a real policy | [5.1.1(i), User Data](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) |
@@ -40,6 +44,18 @@ storeprobe has 25 rules in 4 groups. Every finding prints its rule id, so you ca
 | `runtime-blank-screen` | runtime | error | Apple and Google | Something is on screen after launch | [2.1](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
 | `runtime-placeholder-text` | runtime | error | Apple and Google | No placeholder text on the first screen | [2.1](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
 | `runtime-tap-target` | runtime | warn | Apple | Buttons and links are at least 44 by 44 points | [HIG Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) |
+| `ios-siwa` | static | warn | Apple | Apps with social login also offer Sign in with Apple | [4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) |
+| `ios-account-deletion` | static | warn | Apple | Apps with sign-up let the user delete the account in the app | [5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) |
+| `ios-att-call` | static | warn | Apple | NSUserTrackingUsageDescription goes with a tracking prompt | [5.1.2](https://developer.apple.com/documentation/apptrackingtransparency/attrackingmanager/requesttrackingauthorization(completionhandler:)) |
+| `ios-background-modes` | static | warn | Apple | Background modes are backed by code that uses them | [2.5.4](https://developer.apple.com/app-store/review/guidelines/#software-requirements) |
+| `ios-ats-arbitrary-loads` | static | warn | Apple | App Transport Security is not switched off | [App Transport Security](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) |
+| `dev-server-url` | static | error | Apple and Google | The app config does not point at a local or staging server | [2.1](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
+| `android-exported` | static | error | Google | Components with an intent filter say if they are exported | [Android 12 exported](https://developer.android.com/about/versions/12/behavior-changes-12#exported) |
+| `android-cleartext` | static | warn | Google | Cleartext HTTP traffic stays off | [Network security config](https://developer.android.com/privacy-and-security/security-config) |
+| `android-restricted-permission` | static | warn | Google | Restricted permissions need a Play Console declaration | [Sensitive permissions](https://support.google.com/googleplay/android-developer/answer/9888170) |
+| `android-fgs-type` | static | error | Google | Foreground services declare a type | [Foreground service types](https://developer.android.com/about/versions/14/changes/fgs-types-required) |
+| `android-debuggable` | static | error | Google | The release build is not debuggable | [Release build](https://developer.android.com/guide/topics/manifest/application-element#debug) |
+| `artifact-16kb-page` | artifact | error | Google | Native libraries support 16 KB memory pages | [16 KB page size](https://developer.android.com/guide/practices/page-sizes) |
 
 ## Limits
 

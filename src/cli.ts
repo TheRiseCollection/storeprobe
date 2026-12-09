@@ -5,16 +5,22 @@ import { join } from "node:path";
 import { text, json, sarif, junit } from "./report.js";
 import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
-import { checkIos } from "./checks/ios.js";
+import { checkIos, checkDevServer } from "./checks/ios.js";
 import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
+import { checkMetadata } from "./checks/metadata.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
+import { init } from "./init.js";
+import { applyBaseline, writeBaseline } from "./baseline.js";
+import { explain } from "./explain.js";
 import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
 const USAGE = `usage: storeprobe check <path> [options]
+       storeprobe init [--force]   write a starter ${CONFIG_FILE} and a GitHub workflow
+       storeprobe explain <rule-id>   what a rule checks, why, and how to fix it
 
   <path>                 project folder, web build folder, or an .ipa, .aab or .apk
 
@@ -26,6 +32,8 @@ options:
                          warn: exit 1 on any error or warning
                          never: exit 0 whatever is found
   --config <file>        config file (default: ./${CONFIG_FILE} if there is one)
+  --baseline <file>      ignore findings already listed in this file (rule id plus file, not line)
+  --update-baseline      write the current findings to the --baseline file and exit 0
   --target-sdk <n>       lowest targetSdk Google Play accepts (default ${TARGET_SDK_FLOOR})
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
@@ -63,6 +71,9 @@ const { values: flags, positionals } = (() => {
         web: { type: "string" },
         "fail-on": { type: "string" },
         config: { type: "string" },
+        force: { type: "boolean" },
+        baseline: { type: "string" },
+        "update-baseline": { type: "boolean" },
         help: { type: "boolean", short: "h" },
       },
     });
@@ -76,6 +87,18 @@ if (flags.help) {
   process.exit(0);
 }
 
+if (positionals[0] === "init") {
+  process.stdout.write(init(".", Boolean(flags.force)).join("\n") + "\n");
+  process.exit(0);
+}
+
+if (positionals[0] === "explain") {
+  const out = positionals[1] && explain(positionals[1]);
+  if (!out) fail(positionals[1] ? `unknown rule: ${positionals[1]} (docs/rules.md lists them)` : "expected: storeprobe explain <rule-id>");
+  process.stdout.write(out);
+  process.exit(0);
+}
+
 const config = (() => {
   try {
     return loadConfig(flags.config);
@@ -84,7 +107,7 @@ const config = (() => {
     process.exit(2);
   }
 })();
-const { help, config: _, ...given } = flags;
+const { help, config: _, force: __, "update-baseline": updateBaseline, ...given } = flags;
 const values: Record<string, string | undefined> = {
   format: "text",
   "target-sdk": String(TARGET_SDK_FLOOR),
@@ -131,7 +154,7 @@ const findings: Finding[] = [];
 try {
   if (groups.includes("static")) {
     const files = walk(target);
-    findings.push(...checkIos(files), ...checkAndroid(files, targetSdk));
+    findings.push(...checkIos(files), ...checkDevServer(files), ...checkAndroid(files, targetSdk), ...checkMetadata(files));
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
   if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
@@ -149,7 +172,21 @@ try {
   process.exit(2);
 }
 
-const results = applyRules(findings, config.rules);
+let results = applyRules(findings, config.rules);
+if (updateBaseline && !values.baseline) fail("--update-baseline needs --baseline <file>");
+if (updateBaseline) {
+  const n = writeBaseline(values.baseline!, results);
+  process.stdout.write(`wrote ${n} finding(s) to ${values.baseline}\n`);
+  process.exit(0);
+}
+if (values.baseline) {
+  try {
+    results = applyBaseline(values.baseline, results);
+  } catch (e) {
+    process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
+    process.exit(2);
+  }
+}
 process.stdout.write(report(results, target));
 const failing = failOn === "never" ? [] : failOn === "warn" ? results : results.filter((f) => f.rule.severity === "error");
 process.exit(failing.length ? 1 : 0);
