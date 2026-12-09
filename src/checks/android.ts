@@ -57,6 +57,10 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
       }
     }
 
+    for (const m of xml.matchAll(/android:usesCleartextTraffic\s*=\s*"true"/g)) {
+      out.push(finding("android-cleartext", "android:usesCleartextTraffic is true, so the whole app may use plain HTTP", file, lineAt(xml, m.index)));
+    }
+
     for (const m of xml.matchAll(/android:targetSdkVersion="(\d+)"/g)) {
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdkVersion is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(xml, m.index)));
     }

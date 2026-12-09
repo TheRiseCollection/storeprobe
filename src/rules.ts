@@ -214,6 +214,12 @@ const list: Rule[] = [
     title: "Components with an intent filter say if they are exported",
     fix: "Add android:exported=\"true\" to the activity, service or receiver that other apps start, and \"false\" to the rest. The build fails on Android 12 and later without it.",
   },
+  {
+    id: "android-cleartext", severity: "warn", group: "static", store: "Google", guideline: "Network security config",
+    url: "https://developer.android.com/privacy-and-security/security-config",
+    title: "Cleartext HTTP traffic stays off",
+    fix: "Delete android:usesCleartextTraffic=\"true\" and use HTTPS. If one host needs HTTP, allow only that domain in a network security config.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

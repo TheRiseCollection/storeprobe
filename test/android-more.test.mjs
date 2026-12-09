@@ -10,3 +10,8 @@ test("android-exported fails on the bad fixture and passes on the good one", () 
   assert.ok(has("android-exported-bad", "android-exported"));
   assert.ok(!has("android-exported-good", "android-exported"));
 });
+
+test("android-cleartext fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("android-cleartext-bad", "android-cleartext"));
+  assert.ok(!has("android-cleartext-good", "android-cleartext"));
+});
