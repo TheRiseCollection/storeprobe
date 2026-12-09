@@ -79,6 +79,11 @@ export async function checkRuntime(dir: string): Promise<Finding[]> {
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => add("runtime-page-error", `uncaught ${e.name}: ${e.message}`, dir));
+      // Requests we aborted log a console error from their own URL, so only the app's origin counts.
+      page.on("console", (m) => {
+        const src = m.location().url;
+        if (m.type() === "error" && (!src || src.startsWith(origin))) add("runtime-console-error", `console error on load: ${m.text().slice(0, 200)}`, dir);
+      });
       await page.goto(origin);
       await page.waitForLoadState("networkidle").catch(() => {});
       const links = (await page.evaluate(
