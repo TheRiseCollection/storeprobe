@@ -232,6 +232,12 @@ const list: Rule[] = [
     title: "Foreground services declare a type",
     fix: "Add android:foregroundServiceType (for example dataSync) to the <service> and the matching FOREGROUND_SERVICE_* permission. Without a type the app crashes on Android 14 and later when the service starts.",
   },
+  {
+    id: "android-debuggable", severity: "error", group: "static", store: "Google", guideline: "Release build",
+    url: "https://developer.android.com/guide/topics/manifest/application-element#debug",
+    title: "The release build is not debuggable",
+    fix: "Remove android:debuggable from the manifest and debuggable true from the release build type. Gradle sets it for debug builds only.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
