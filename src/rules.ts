@@ -238,6 +238,12 @@ const list: Rule[] = [
     title: "The release build is not debuggable",
     fix: "Remove android:debuggable from the manifest and debuggable true from the release build type. Gradle sets it for debug builds only.",
   },
+  {
+    id: "artifact-16kb-page", severity: "error", group: "artifact", store: "Google", guideline: "16 KB page size",
+    url: "https://developer.android.com/guide/practices/page-sizes",
+    title: "Native libraries support 16 KB memory pages",
+    fix: "Build with AGP 8.5.1 or newer and NDK r28 or newer, or add -Wl,-z,max-page-size=16384 to the linker flags, and update any prebuilt .so files. Google Play blocks updates without it from 1 February 2027.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

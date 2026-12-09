@@ -15,6 +15,19 @@ function appIds(b: Buffer): string[] {
   return [...text.matchAll(APP_ID)].map((m) => m[0]).filter((id) => !/^ca-app-pub-0+~0+$/.test(id));
 }
 
+// Smallest PT_LOAD alignment in a 64-bit little-endian ELF file, or undefined if it is not one.
+function loadAlign(b: Buffer): number | undefined {
+  if (b.length < 64 || b.readUInt32BE(0) !== 0x7f454c46 || b[4] !== 2 || b[5] !== 1) return undefined;
+  const off = Number(b.readBigUInt64LE(0x20)), size = b.readUInt16LE(0x36), count = b.readUInt16LE(0x38);
+  let min: number | undefined;
+  for (let i = 0; i < count; i++) {
+    const p = off + i * size;
+    if (p + 56 > b.length) break;
+    if (b.readUInt32LE(p) === 1) min = Math.min(min ?? Infinity, Number(b.readBigUInt64LE(p + 0x30)));
+  }
+  return min;
+}
+
 export function checkArtifact(path: string): Finding[] {
   const entries = unzip(path);
   const names = [...entries.keys()];
@@ -24,6 +37,14 @@ export function checkArtifact(path: string): Finding[] {
   if (withTestIds.length) {
     const list = withTestIds.slice(0, 3).join(", ") + (withTestIds.length > 3 ? ", ..." : "");
     out.push(finding("artifact-test-ad-id", `Google's test publisher ${TEST_PUBLISHER} is in ${list}`, path));
+  }
+
+  // Google Play needs 64-bit libraries aligned to 16 KB (0x4000). An align of 0 or 1 means no constraint.
+  const small = names.filter((n) => /(^|\/)lib\/(arm64-v8a|x86_64)\/[^/]+\.so$/.test(n))
+    .filter((n) => { const a = loadAlign(entries.get(n)!()); return a !== undefined && a > 1 && a < 0x4000; });
+  if (small.length) {
+    const list = small.slice(0, 3).join(", ") + (small.length > 3 ? ", ..." : "");
+    out.push(finding("artifact-16kb-page", `these libraries are not 16 KB aligned: ${list}`, path));
   }
 
   if (/\.ipa$/i.test(path)) {
