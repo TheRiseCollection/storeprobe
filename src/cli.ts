@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { text, json, sarif } from "./report.js";
 import type { Finding } from "./rules.js";
+import { walk } from "./project.js";
+import { checkIos } from "./checks/ios.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -40,14 +42,25 @@ const [command, target] = positionals;
 if (command !== "check" || !target) fail("expected: storeprobe check <path>");
 if (!existsSync(target)) fail(`not found: ${target}`);
 
-const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS;
-for (const g of groups) if (!GROUPS.includes(g)) fail(`unknown check group: ${g}`);
+const isDir = statSync(target).isDirectory();
+const applies: Record<string, boolean> = {
+  static: isDir,
+};
+const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS.filter((g) => applies[g]);
+for (const g of groups) {
+  if (!GROUPS.includes(g)) fail(`unknown check group: ${g}`);
+  if (!applies[g]) fail(`${g} checks do not apply to ${target}`);
+}
 
 const reporters = { text, json, sarif };
 const report = reporters[values.format as keyof typeof reporters];
 if (!report) fail(`unknown format: ${values.format}`);
 
 const findings: Finding[] = [];
+if (groups.includes("static")) {
+  const files = walk(target);
+  findings.push(...checkIos(files));
+}
 
 process.stdout.write(report(findings, target));
 process.exit(findings.some((f) => f.rule.severity === "error") ? 1 : 0);

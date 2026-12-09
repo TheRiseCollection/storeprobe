@@ -23,17 +23,17 @@ test("exits 2 on a missing path", () => {
 });
 
 test("exits 2 on an unknown check group", () => {
-  const r = run("check", ".", "--checks", "static,vibes");
+  const r = run("check", "test/fixtures/empty", "--checks", "static,vibes");
   assert.equal(r.status, 2);
   assert.match(r.stderr, /unknown check group: vibes/);
 });
 
 test("a clean run exits 0 and json is valid", () => {
-  const r = run("check", ".", "--format", "json");
+  const r = run("check", "test/fixtures/empty", "--format", "json");
   assert.equal(r.status, 0);
   assert.equal(JSON.parse(r.stdout).errors, 0);
 });
 
 test("exits 2 on an unknown format", () => {
-  assert.equal(run("check", ".", "--format", "xml").status, 2);
+  assert.equal(run("check", "test/fixtures/empty", "--format", "xml").status, 2);
 });

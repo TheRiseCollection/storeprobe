@@ -24,7 +24,7 @@ export function text(findings: Finding[], target: string): string {
     out.push(`${r.severity === "error" ? "error" : "warn "}  ${r.id}${where(f) ? `  ${where(f)}` : ""}`);
     out.push(`       ${f.message}`);
     out.push(`       fix: ${r.fix}`);
-    out.push(`       ${r.store} ${r.guideline}  ${r.url}`, "");
+    out.push(`       see: ${r.store} ${r.guideline}, ${r.url}`, "");
   }
   const { errors, warnings } = counts(findings);
   out.push(findings.length ? `${errors} error(s), ${warnings} warning(s)` : "no problems found");
