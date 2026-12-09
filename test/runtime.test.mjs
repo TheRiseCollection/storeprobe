@@ -66,3 +66,15 @@ test("a tap target under 44 by 44 points is a warning", async () => {
   assert.deepEqual(found.map((f) => [f.rule.id, f.rule.severity]), [["runtime-tap-target", "warn"]]);
   assert.match(found[0].message, /<button> "x" is 30 by 30 points/);
 });
+
+test("the CLI runs runtime checks on its own for a folder with www/index.html", () => {
+  const r = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/capacitor-app"], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^error  runtime-console-error/m);
+});
+
+test("the CLI runs runtime checks on a build folder passed as the path", () => {
+  const r = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/web-tap", "--checks", "runtime"], { encoding: "utf8" });
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /^warn   runtime-tap-target/m);
+});
