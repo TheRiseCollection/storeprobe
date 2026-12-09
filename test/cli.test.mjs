@@ -47,3 +47,9 @@ test("exits 1 when a static check finds an error", () => {
   assert.equal(r.status, 1);
   assert.match(r.stdout, /^error  android-target-sdk/m);
 });
+
+test("exits 2 on a privacy URL that is not a URL", () => {
+  const r = run("check", "test/fixtures/empty", "--privacy-url", "example.com/privacy");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--privacy-url must be a full URL/);
+});
