@@ -6,6 +6,7 @@ import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
 import { checkIos } from "./checks/ios.js";
 import { checkAndroid, TARGET_SDK_FLOOR } from "./checks/android.js";
+import { checkArtifact } from "./checks/artifact.js";
 
 const GROUPS = ["static", "artifact", "pages", "runtime"];
 
@@ -51,6 +52,7 @@ if (!Number.isInteger(targetSdk)) fail(`--target-sdk must be a number, got ${val
 const isDir = statSync(target).isDirectory();
 const applies: Record<string, boolean> = {
   static: isDir,
+  artifact: !isDir && /\.(ipa|aab|apk)$/i.test(target),
 };
 const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS.filter((g) => applies[g]);
 for (const g of groups) {
@@ -63,9 +65,15 @@ const report = reporters[values.format as keyof typeof reporters];
 if (!report) fail(`unknown format: ${values.format}`);
 
 const findings: Finding[] = [];
-if (groups.includes("static")) {
-  const files = walk(target);
-  findings.push(...checkIos(files), ...checkAndroid(files, targetSdk));
+try {
+  if (groups.includes("static")) {
+    const files = walk(target);
+    findings.push(...checkIos(files), ...checkAndroid(files, targetSdk));
+  }
+  if (groups.includes("artifact")) findings.push(...checkArtifact(target));
+} catch (e) {
+  process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
+  process.exit(2);
 }
 
 process.stdout.write(report(findings, target));

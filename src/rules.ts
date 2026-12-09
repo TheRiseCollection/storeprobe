@@ -88,6 +88,18 @@ const list: Rule[] = [
     title: "Apps with AdMob ask for consent before loading ads",
     fix: "Call requestConsentInfoUpdate and show the form when required, before the first ad request. Capacitor: AdMob.requestConsentInfo() then AdMob.showConsentForm().",
   },
+  {
+    id: "artifact-test-ad-id", severity: "error", group: "artifact", store: "Apple and Google", guideline: "AdMob test ads",
+    url: "https://developers.google.com/admob/android/test-ads",
+    title: "The release build has no Google sample ad IDs",
+    fix: "Replace the sample IDs with your own ad unit IDs from the AdMob console and rebuild. Sample IDs fill every request and earn nothing.",
+  },
+  {
+    id: "artifact-admob-app-id", severity: "error", group: "artifact", store: "Apple and Google", guideline: "AdMob setup",
+    url: "https://developers.google.com/admob/android/quick-start",
+    title: "The built app carries its AdMob app ID",
+    fix: "Set GADApplicationIdentifier in Info.plist, or the com.google.android.gms.ads.APPLICATION_ID meta-data in AndroidManifest.xml, and rebuild. The SDK stops the app at launch without it.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
