@@ -15,3 +15,8 @@ test("android-cleartext fails on the bad fixture and passes on the good one", ()
   assert.ok(has("android-cleartext-bad", "android-cleartext"));
   assert.ok(!has("android-cleartext-good", "android-cleartext"));
 });
+
+test("android-restricted-permission fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("android-restricted-permission-bad", "android-restricted-permission"));
+  assert.ok(!has("android-restricted-permission-good", "android-restricted-permission"));
+});

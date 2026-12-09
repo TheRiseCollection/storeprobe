@@ -220,6 +220,12 @@ const list: Rule[] = [
     title: "Cleartext HTTP traffic stays off",
     fix: "Delete android:usesCleartextTraffic=\"true\" and use HTTPS. If one host needs HTTP, allow only that domain in a network security config.",
   },
+  {
+    id: "android-restricted-permission", severity: "warn", group: "static", store: "Google", guideline: "Sensitive permissions",
+    url: "https://support.google.com/googleplay/android-developer/answer/9888170",
+    title: "Restricted permissions need a Play Console declaration",
+    fix: "Remove the permission if a normal API does the job (photo picker, package visibility queries, the system dialer). Otherwise fill in the permission declaration form in Play Console before you submit.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
