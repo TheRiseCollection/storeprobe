@@ -41,3 +41,9 @@ test("the CLI exits 2 when --web is not a folder", () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /--web must be a folder/);
 });
+
+test("a console error on load is flagged", async () => {
+  const found = await checkRuntime(fixture("web-console"));
+  assert.deepEqual(found.map((f) => f.rule.id), ["runtime-console-error"]);
+  assert.match(found[0].message, /config\.json missing/);
+});

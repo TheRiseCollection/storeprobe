@@ -148,6 +148,12 @@ const list: Rule[] = [
     title: "Digital goods are sold with in-app purchase",
     fix: "Sell digital content and subscriptions with StoreKit or Google Play Billing. Outside checkout is fine for physical goods and services used outside the app.",
   },
+  {
+    id: "runtime-console-error", severity: "error", group: "runtime", store: "Apple and Google", guideline: "2.1",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "Nothing logs a console error at launch",
+    fix: "Fix what logs the error, or stop logging expected cases as errors. A missing file in the build shows up here too.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
