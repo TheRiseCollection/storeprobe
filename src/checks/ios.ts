@@ -44,6 +44,8 @@ const IOS_DEPS = ["Podfile", "Package.swift", "project.pbxproj", "package.json",
 const SOURCES = /\.(swift|m|mm|ts|tsx|js|jsx|dart)$/;
 const SOCIAL_LOGIN = /FBSDKLoginKit|FacebookLogin|GoogleSignIn|react-native-fbsdk-next|@react-native-google-signin\/google-signin|@codetrix-studio\/capacitor-google-auth|@capacitor-community\/facebook-login|google_sign_in|flutter_facebook_auth/;
 const APPLE_LOGIN = /ASAuthorizationAppleIDProvider|AuthenticationServices|apple-sign-in|apple-authentication|sign_in_with_apple|com\.apple\.developer\.applesignin/;
+const SIGN_UP = /createUser\s*\(\s*withEmail|createUserWithEmailAndPassword|signUpWithEmail|auth\.signUp\s*\(/;
+const DELETE_ACCOUNT = /deleteAccount|delete_account|deleteUser|deleteMyAccount|accountDeletion|account-deletion|currentUser\??\.delete\s*\(/i;
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
 
 export function checkIos(files: string[]): Finding[] {
@@ -111,6 +113,12 @@ export function checkIos(files: string[]): Finding[] {
   const appleLogin = firstHit([...deps, ...files.filter((f) => SOURCES.test(f) || f.endsWith(".entitlements"))], APPLE_LOGIN, (t) => t);
   if (social && !appleLogin) {
     out.push(finding("ios-siwa", `${social.match} offers a third-party login but nothing offers Sign in with Apple`, social.file, social.line));
+  }
+
+  const appCode = files.filter((f) => SOURCES.test(f) && !isTestTarget(f));
+  const signUp = firstHit(appCode, SIGN_UP);
+  if (signUp && !firstHit(appCode, DELETE_ACCOUNT)) {
+    out.push(finding("ios-account-deletion", "the app creates accounts but no code deletes one", signUp.file, signUp.line));
   }
   return out;
 }
