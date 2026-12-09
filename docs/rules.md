@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 28 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 29 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -43,6 +43,7 @@ storeprobe has 28 rules in 4 groups. Every finding prints its rule id, so you ca
 | `ios-siwa` | static | warn | Apple | Apps with social login also offer Sign in with Apple | [4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) |
 | `ios-account-deletion` | static | warn | Apple | Apps with sign-up let the user delete the account in the app | [5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) |
 | `ios-att-call` | static | warn | Apple | NSUserTrackingUsageDescription goes with a tracking prompt | [5.1.2](https://developer.apple.com/documentation/apptrackingtransparency/attrackingmanager/requesttrackingauthorization(completionhandler:)) |
+| `ios-background-modes` | static | warn | Apple | Background modes are backed by code that uses them | [2.5.4](https://developer.apple.com/app-store/review/guidelines/#software-requirements) |
 
 ## Limits
 
