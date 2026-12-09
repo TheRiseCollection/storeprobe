@@ -47,6 +47,13 @@ const APPLE_LOGIN = /ASAuthorizationAppleIDProvider|AuthenticationServices|apple
 const SIGN_UP = /createUser\s*\(\s*withEmail|createUserWithEmailAndPassword|signUpWithEmail|auth\.signUp\s*\(/;
 const DELETE_ACCOUNT = /deleteAccount|delete_account|deleteUser|deleteMyAccount|accountDeletion|account-deletion|currentUser\??\.delete\s*\(/i;
 const ATT_CALL = /requestTrackingAuthorization|ATTrackingManager|AppTrackingTransparency|app-tracking-transparency|app_tracking_transparency|requestTrackingPermission|react-native-tracking-transparency/;
+// Background mode -> native API that needs it. Native-only projects are checked: a plugin or Flutter package hides the call.
+const BACKGROUND_APIS: Record<string, RegExp> = {
+  audio: /\bAVAudioSession\b|\bAVAudioPlayer\b|\bAVPlayer\b|\bAVAudioEngine\b|\bAVSpeechSynthesizer\b/,
+  location: /\bCLLocationManager\b/,
+  voip: /\bPKPushRegistry\b|\bCXProvider\b/,
+  "bluetooth-central": /\bCBCentralManager\b/,
+};
 const isTestTarget = (f: string) => /Tests?$/.test(basename(dirname(f)));
 
 export function checkIos(files: string[]): Finding[] {
@@ -127,6 +134,13 @@ export function checkIos(files: string[]): Finding[] {
     if (!firstHit(callers, ATT_CALL, (t) => t)) {
       out.push(finding("ios-att-call", "NSUserTrackingUsageDescription is set but nothing asks for tracking permission", plistFile));
     }
+  }
+
+  const hybrid = files.some((f) => ["package.json", "pubspec.yaml"].includes(basename(f)));
+  const modes = plists.flatMap((f) => [...(/<key>UIBackgroundModes<\/key>\s*<array>([\s\S]*?)<\/array>/.exec(read(f))?.[1] ?? "").matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1]));
+  for (const mode of hybrid ? [] : modes) {
+    const re = BACKGROUND_APIS[mode];
+    if (re && !firstHit(sources, re)) out.push(finding("ios-background-modes", `UIBackgroundModes lists ${mode} but no source file uses it`, plistFile));
   }
   return out;
 }

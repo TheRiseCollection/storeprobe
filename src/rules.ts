@@ -190,6 +190,12 @@ const list: Rule[] = [
     title: "NSUserTrackingUsageDescription goes with a tracking prompt",
     fix: "Call ATTrackingManager.requestTrackingAuthorization before tracking, or delete the NSUserTrackingUsageDescription key if the app does not track.",
   },
+  {
+    id: "ios-background-modes", severity: "warn", group: "static", store: "Apple", guideline: "2.5.4",
+    url: `${APPLE_GUIDELINES}#software-requirements`,
+    title: "Background modes are backed by code that uses them",
+    fix: "Remove the UIBackgroundModes entry the app does not need. Apple rejects apps that declare audio, location or voip and never use it.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

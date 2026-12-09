@@ -20,3 +20,8 @@ test("ios-att-call fails on the bad fixture and passes on the good one", () => {
   assert.ok(has("ios-att-call-bad", "ios-att-call"));
   assert.ok(!has("ios-att-call-good", "ios-att-call"));
 });
+
+test("ios-background-modes fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("ios-background-modes-bad", "ios-background-modes"));
+  assert.ok(!has("ios-background-modes-good", "ios-background-modes"));
+});
