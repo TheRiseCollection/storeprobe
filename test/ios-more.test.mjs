@@ -25,3 +25,8 @@ test("ios-background-modes fails on the bad fixture and passes on the good one",
   assert.ok(has("ios-background-modes-bad", "ios-background-modes"));
   assert.ok(!has("ios-background-modes-good", "ios-background-modes"));
 });
+
+test("ios-ats-arbitrary-loads fails on the bad fixture and passes on the good one", () => {
+  assert.ok(has("ios-ats-arbitrary-loads-bad", "ios-ats-arbitrary-loads"));
+  assert.ok(!has("ios-ats-arbitrary-loads-good", "ios-ats-arbitrary-loads"));
+});

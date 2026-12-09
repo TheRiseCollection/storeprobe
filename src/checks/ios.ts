@@ -142,5 +142,9 @@ export function checkIos(files: string[]): Finding[] {
     const re = BACKGROUND_APIS[mode];
     if (re && !firstHit(sources, re)) out.push(finding("ios-background-modes", `UIBackgroundModes lists ${mode} but no source file uses it`, plistFile));
   }
+
+  for (const f of plists) {
+    if (/<key>NSAllowsArbitraryLoads<\/key>\s*<true\s*\/>/.test(read(f))) out.push(finding("ios-ats-arbitrary-loads", "NSAllowsArbitraryLoads is true, so App Transport Security is off for every host", f));
+  }
   return out;
 }
