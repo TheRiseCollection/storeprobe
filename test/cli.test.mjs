@@ -72,3 +72,9 @@ test("exits 2 on a bad --fail-on", () => {
   assert.equal(r.status, 2);
   assert.match(r.stderr, /--fail-on must be error, warn or never/);
 });
+
+test("--format junit writes JUnit XML", () => {
+  const r = run("check", "test/fixtures/android-bad", "--format", "junit");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^<\?xml[^]*<testsuites [^>]*failures="4"[^]*<\/testsuites>\n$/);
+});
