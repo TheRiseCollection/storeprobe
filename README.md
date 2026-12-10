@@ -34,4 +34,6 @@ More commands and checks:
 - If a fastlane metadata folder exists, text lengths and screenshot sizes are checked against the store limits.
 - Releases are pushed `v*` tags. [docs/releasing.md](docs/releasing.md) has the one-time npm setup.
 
+storeprobe is free and maintained in spare time. If it saves you a rejected build, you can sponsor it through the Sponsor button.
+
 MIT licensed.
