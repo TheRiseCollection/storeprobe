@@ -248,7 +248,13 @@ const list: Rule[] = [
     id: "pages-app-ads-txt", severity: "error", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
     url: "https://support.google.com/admob/answer/9363762",
     title: "The developer site serves an app-ads.txt that lists your AdMob publisher",
-    fix: "Serve https://<your domain>/app-ads.txt with the line google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0 (your publisher ID is in AdMob under Settings, Account), and enter that domain as the developer URL in the store listing.",
+    fix: "Serve https://<your domain>/app-ads.txt with a DIRECT line for your publisher, google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0 (your publisher ID is in AdMob under Settings, Account), and enter that domain as the developer URL in the store listing.",
+  },
+  {
+    id: "pages-app-ads-txt-cert", severity: "warn", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
+    url: "https://support.google.com/admob/answer/9363762",
+    title: "The app-ads.txt line for your AdMob publisher carries Google's certification id",
+    fix: "Add f08c47fec0942fa0 as the fourth field: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0. The IAB spec makes the field optional, but Google recommends it.",
   },
   {
     id: "pages-developer-url", severity: "warn", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
@@ -287,16 +293,16 @@ const list: Rule[] = [
     fix: "Open the subscription in App Store Connect and upload a screenshot of the screen where it is offered under Review Information. A subscription without one stays in Missing Metadata and cannot be reviewed.",
   },
   {
-    id: "store-version-bump", severity: "error", group: "store", store: "Apple", guideline: "Version number",
+    id: "store-version-bump", severity: "error", group: "store", store: "Apple and Google", guideline: "Version number",
     url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
-    title: "The version is above the live App Store version",
-    fix: "Raise CFBundleShortVersionString (MARKETING_VERSION) above the live version and rebuild. App Store Connect rejects a submission that does not go up.",
+    title: "The version is above the live App Store version, and the versionCode above the Google Play production track",
+    fix: "Raise CFBundleShortVersionString (MARKETING_VERSION) above the live App Store version, and versionCode in build.gradle above the highest one on the Play production track, then rebuild. Both stores reject an upload that does not go up.",
   },
   {
-    id: "store-whats-new", severity: "warn", group: "store", store: "Apple", guideline: "Version information",
+    id: "store-whats-new", severity: "warn", group: "store", store: "Apple and Google", guideline: "Version information",
     url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
     title: "What's New is filled in for every locale",
-    fix: "Write the release notes for each locale of the version in App Store Connect, or in fastlane/metadata/<locale>/release_notes.txt.",
+    fix: "Write the release notes for each locale of the version in App Store Connect, and for each listing language of the release in Play Console (Production, Release notes).",
   },
 ];
 

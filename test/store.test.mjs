@@ -244,10 +244,10 @@ test("ascToken fails on a file that is not a key", () => {
   assert.throws(() => ascToken({ keyFile, keyId: "k", issuer: "i" }));
 });
 
-test("the client module has no way to send anything but GET", () => {
+test("the App Store Connect client sends GET and nothing else; the Play client's allow-list is in play.test.mjs", () => {
   const src = readFileSync(fileURLToPath(new URL("../dist/store-client.js", import.meta.url)), "utf8");
   assert.deepEqual(src.match(/method:\s*"[A-Z]+"/g), ['method: "GET"']);
-  assert.ok(!/\b(POST|PUT|PATCH|DELETE)\b/.test(src));
+  assert.deepEqual([...new Set(src.match(/\b(POST|PUT|PATCH|DELETE)\b/g))].sort(), ["DELETE", "POST"]); // the Play calls, nothing else
 });
 
 // --- the client and the CLI against a local server that replays a fixture ---
@@ -318,14 +318,6 @@ test("cli: usage errors exit 2", async () => {
   const r = await probe(["check", fixture("empty"), "--checks", "store"]);
   assert.equal(r.code, 2);
   assert.match(r.stderr, /store checks do not apply/);
-});
-
-test("cli: --play-key is accepted and says why no Play check ran", async () => {
-  const play = join(mkdtempSync(join(tmpdir(), "storeprobe-key-")), "sa.json");
-  writeFileSync(play, "{}");
-  const r = await probe(["check", fixture("empty"), "--play-key", play]);
-  assert.equal(r.code, 0);
-  assert.match(r.stderr, /skipped Google Play checks/);
 });
 
 test("cli: help and explain know the store group", async () => {
