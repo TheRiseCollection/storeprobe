@@ -21,7 +21,7 @@ error  ios-usage-string  ScanView.swift:9
        see: Apple 5.1.1
 ```
 
-41 rules so far. [docs/rules.md](docs/rules.md) lists every one, with a link to the Apple or Google rule behind it.
+51 rules so far. [docs/rules.md](docs/rules.md) lists every one, with a link to the Apple or Google rule behind it.
 
 ## Put it in CI
 
@@ -33,6 +33,9 @@ There's a GitHub Action: `uses: TheRiseCollection/storeprobe@main`. [docs/ci.md]
 - `storeprobe explain <rule-id>` says what a rule checks, why, and how to fix it.
 - `storeprobe init` writes a starter config, and a workflow if you have a .github folder. It never overwrites a file without `--force`.
 - With a fastlane metadata folder, text lengths and screenshot sizes are checked against the store limits too.
+- `--developer-url https://example.com` checks your developer site does not redirect elsewhere and that its /app-ads.txt lists your AdMob publisher.
+- `--asc-key AuthKey_XXXX.p8 --asc-key-id XXXX --asc-issuer <issuer id>` adds the opt-in store group: it reads your app from App Store Connect (GET requests only) and checks subscription terms and review screenshots, the version bump and What's New. Add `--bundle-id` if the project does not say which app it is.
+- `--play-key service-account.json` adds the Google Play half of the same group: the versionCode must be above the production track's, and the release notes filled in for every listing language. `--package-name` overrides the applicationId from the project. storeprobe opens an edit to read, then always deletes it. It never saves one.
 
 Flags, output formats and the config file are in [docs/config.md](docs/config.md). Releases are pushed `v*` tags, see [docs/releasing.md](docs/releasing.md).
 

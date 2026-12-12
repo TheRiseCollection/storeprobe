@@ -1,2 +1,2 @@
-# wrong certification id: Google needs f08c47fec0942fa0
-google.com, pub-1111111111111111, DIRECT, aaaaaaaaaaaaaaaa
+# no line for our publisher
+google.com, pub-9999999999999999, DIRECT, f08c47fec0942fa0

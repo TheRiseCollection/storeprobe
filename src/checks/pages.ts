@@ -104,7 +104,7 @@ async function developer(url: string, ctx: PagesContext, out: Finding[]) {
   const lines = parseAppAds(res.text);
   for (const pub of pubs) {
     const problem = appAdsProblem(lines, pub);
-    if (problem) out.push(finding(id, `${adsUrl} ${problem}`));
+    if (problem) out.push(finding(problem.id, `${adsUrl} ${problem.text}`));
   }
 }
 
