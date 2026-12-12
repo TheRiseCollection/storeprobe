@@ -56,6 +56,8 @@ storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you ca
 | `android-fgs-type` | static | error | Google | Foreground services declare a type | [Foreground service types](https://developer.android.com/about/versions/14/changes/fgs-types-required) |
 | `android-debuggable` | static | error | Google | The release build is not debuggable | [Release build](https://developer.android.com/guide/topics/manifest/application-element#debug) |
 | `artifact-16kb-page` | artifact | error | Google | Native libraries support 16 KB memory pages | [16 KB page size](https://developer.android.com/guide/practices/page-sizes) |
+| `pages-app-ads-txt` | pages | error | Apple and Google | The developer site serves an app-ads.txt that lists your AdMob publisher | [app-ads.txt](https://support.google.com/admob/answer/9363762) |
+| `pages-developer-url` | pages | warn | Apple and Google | The developer URL does not redirect to another host | [app-ads.txt](https://support.google.com/admob/answer/9363762) |
 
 ## Limits
 

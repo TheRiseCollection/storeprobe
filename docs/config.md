@@ -29,6 +29,8 @@ Options:
 --privacy-url <url>    privacy policy page to check
 --support-url <url>    support page to check
 --deletion-url <url>   account deletion page to check
+--developer-url <url>  developer website from the store listing: no redirect to another host, and its
+                       /app-ads.txt lists the AdMob publisher found in the project (skipped without an AdMob ID)
 ```
 
 Exit codes: 0 when nothing is found at or above `--fail-on`, 1 when something is, 2 for bad usage, a bad config or a check that could not run.

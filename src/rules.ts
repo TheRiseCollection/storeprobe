@@ -1,5 +1,5 @@
 export type Severity = "error" | "warn";
-export type Group = "static" | "artifact" | "pages" | "runtime";
+export type Group = "static" | "artifact" | "pages" | "runtime" | "store";
 
 export interface Rule {
   id: string;
@@ -243,6 +243,18 @@ const list: Rule[] = [
     url: "https://developer.android.com/guide/practices/page-sizes",
     title: "Native libraries support 16 KB memory pages",
     fix: "Build with AGP 8.5.1 or newer and NDK r28 or newer, or add -Wl,-z,max-page-size=16384 to the linker flags, and update any prebuilt .so files. Google Play blocks updates without it from 1 February 2027.",
+  },
+  {
+    id: "pages-app-ads-txt", severity: "error", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
+    url: "https://support.google.com/admob/answer/9363762",
+    title: "The developer site serves an app-ads.txt that lists your AdMob publisher",
+    fix: "Serve https://<your domain>/app-ads.txt with the line google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0 (your publisher ID is in AdMob under Settings, Account), and enter that domain as the developer URL in the store listing.",
+  },
+  {
+    id: "pages-developer-url", severity: "warn", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
+    url: "https://support.google.com/admob/answer/9363762",
+    title: "The developer URL does not redirect to another host",
+    fix: "Enter the final URL as the developer website in App Store Connect and Play Console. Ad networks read app-ads.txt from the domain in the listing, so a redirect to another host can hide it.",
   },
 ];
 

@@ -38,6 +38,8 @@ options:
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
   --deletion-url <url>   account deletion page to load and check
+  --developer-url <url>  developer website from the store listing: checks it does not redirect to another host
+                         and that its /app-ads.txt lists the AdMob publisher found in <path>
   --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
                          the first of www/, dist/, build/ or <path> itself with an index.html
   -h, --help             show this help
@@ -68,6 +70,7 @@ const { values: flags, positionals } = (() => {
         "privacy-url": { type: "string" },
         "support-url": { type: "string" },
         "deletion-url": { type: "string" },
+        "developer-url": { type: "string" },
         web: { type: "string" },
         "fail-on": { type: "string" },
         config: { type: "string" },
@@ -124,7 +127,7 @@ const targetSdk = Number(values["target-sdk"]);
 if (!Number.isInteger(targetSdk)) fail(`--target-sdk must be a number, got ${values["target-sdk"]}`);
 if (values.web && !(existsSync(values.web) && statSync(values.web).isDirectory())) fail(`--web must be a folder, got ${values.web}`);
 
-const urls = { privacy: values["privacy-url"], support: values["support-url"], deletion: values["deletion-url"] };
+const urls = { privacy: values["privacy-url"], support: values["support-url"], deletion: values["deletion-url"], developer: values["developer-url"] };
 for (const [name, url] of Object.entries(urls)) {
   if (url && !URL.canParse(url)) fail(`--${name}-url must be a full URL, got ${url}`);
 }
@@ -157,7 +160,10 @@ try {
     findings.push(...checkIos(files), ...checkDevServer(files), ...checkAndroid(files, targetSdk), ...checkMetadata(files));
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
-  if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
+  if (groups.includes("pages")) {
+    const files = isDir ? walk(target) : undefined;
+    findings.push(...await checkPages(urls, files && findAccounts(files), { files, note: (m) => process.stderr.write(`storeprobe: ${m}\n`) }));
+  }
   if (groups.includes("runtime")) {
     try {
       findings.push(...await checkRuntime(web!));
