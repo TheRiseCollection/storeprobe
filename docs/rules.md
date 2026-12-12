@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 50 rules in 5 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -8,8 +8,9 @@ storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you ca
 | --- | --- | --- |
 | static | the path is a folder | Info.plist, project.pbxproj, PrivacyInfo.xcprivacy, Podfile, Package.swift, AndroidManifest.xml, Gradle files, package.json and your own source |
 | artifact | the path is an .ipa, .aab or .apk | every file in the archive, unzipped in memory. Nothing is installed. |
-| pages | you pass a page URL | your privacy policy, support and account deletion pages, loaded in Chromium |
+| pages | you pass a page URL | your privacy policy, support and account deletion pages, loaded in Chromium. `--developer-url` also fetches your app-ads.txt. |
 | runtime | the path, or its www/, dist/ or build/, has an index.html | your web build, served on localhost and opened as an iPhone 15 and a Pixel 7. Nothing is clicked, so every request it sees happened before consent. |
+| store | you pass `--asc-key`, `--asc-key-id` and `--asc-issuer` | your app as App Store Connect has it: versions, What's New, subscriptions, the description and the EULA. Read-only, GET requests only. |
 
 ## Rule list
 
@@ -61,6 +62,10 @@ storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you ca
 | `metadata-ios-keyword-repeat` | static | warn | Apple | Keywords do not repeat words from the app name or subtitle | [Keywords](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
 | `metadata-ios-keyword-plural` | static | warn | Apple | Keywords list a word once, not as both singular and plural | [Keywords](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
 | `metadata-ios-keyword-unused` | static | warn | Apple | Keywords use most of the 100 characters | [Keywords](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
+| `store-sub-terms` | store | error | Apple | Apps with auto-renewing subscriptions link Terms of Use or a custom EULA | [3.1.2(c)](https://developer.apple.com/app-store/review/guidelines/#subscriptions) |
+| `store-sub-review-shot` | store | error | Apple | Every subscription has a review screenshot | [2.1(b)](https://developer.apple.com/app-store/review/guidelines/#app-completeness) |
+| `store-version-bump` | store | error | Apple | The version is above the live App Store version | [Version number](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
+| `store-whats-new` | store | warn | Apple | What's New is filled in for every locale | [Version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
 
 ## Limits
 
@@ -72,6 +77,9 @@ storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you ca
 - The targetSdk floor moves every August. The default is 36. Pass `--target-sdk` when Google raises it, and open an issue so the default moves too.
 - A Google test ad ID is flagged wherever it appears in the build, even behind a debug flag. If the string ships, it counts.
 - Archives over 4 GB (zip64) are not supported.
+- The store group covers App Store Connect only. The Google Play Developer API reads tracks and listings only inside an edit, which is created with a POST, so no Play check runs while storeprobe sends GET requests only. `--play-key` is accepted and says so.
+- `pages-app-ads-txt` compares the AdMob publisher in Info.plist and AndroidManifest.xml with the file on the exact host of `--developer-url`. It follows redirects, but Google's crawler only follows them within the same root domain.
+- The keyword rules use English plural endings (s, es, ies). Other languages are checked for repeats and length only.
 
 ## Adding a rule
 

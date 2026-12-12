@@ -5,7 +5,7 @@ import { RULES, type Finding, type Severity } from "./rules.js";
 export const CONFIG_FILE = "storeprobe.config.json";
 
 // Every flag that takes a value can also be set in the config file, under the same name.
-const OPTIONS = ["checks", "format", "fail-on", "target-sdk", "privacy-url", "support-url", "deletion-url", "developer-url", "web"];
+const OPTIONS = ["checks", "format", "fail-on", "target-sdk", "privacy-url", "support-url", "deletion-url", "developer-url", "bundle-id", "asc-key", "asc-key-id", "asc-issuer", "play-key", "web"];
 const LEVELS = ["off", "warn", "error"];
 
 export interface Config {

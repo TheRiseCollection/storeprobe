@@ -274,6 +274,30 @@ const list: Rule[] = [
     title: "Keywords use most of the 100 characters",
     fix: "Add more keywords until keywords.txt is at least 80 of its 100 characters. Unused space is search reach you do not get.",
   },
+  {
+    id: "store-sub-terms", severity: "error", group: "store", store: "Apple", guideline: "3.1.2(c)",
+    url: `${APPLE_GUIDELINES}#subscriptions`,
+    title: "Apps with auto-renewing subscriptions link Terms of Use or a custom EULA",
+    fix: "Add a Terms of Use link to the App Description in every locale (Apple's standard EULA is https://www.apple.com/legal/internet-services/itunes/dev/stdeula/), or upload a custom EULA under App Information in App Store Connect.",
+  },
+  {
+    id: "store-sub-review-shot", severity: "error", group: "store", store: "Apple", guideline: "2.1(b)",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "Every subscription has a review screenshot",
+    fix: "Open the subscription in App Store Connect and upload a screenshot of the screen where it is offered under Review Information. A subscription without one stays in Missing Metadata and cannot be reviewed.",
+  },
+  {
+    id: "store-version-bump", severity: "error", group: "store", store: "Apple", guideline: "Version number",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "The version is above the live App Store version",
+    fix: "Raise CFBundleShortVersionString (MARKETING_VERSION) above the live version and rebuild. App Store Connect rejects a submission that does not go up.",
+  },
+  {
+    id: "store-whats-new", severity: "warn", group: "store", store: "Apple", guideline: "Version information",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "What's New is filled in for every locale",
+    fix: "Write the release notes for each locale of the version in App Store Connect, or in fastlane/metadata/<locale>/release_notes.txt.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));
