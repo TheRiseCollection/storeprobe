@@ -29,7 +29,8 @@ Options:
 --asc-key <file>       App Store Connect API key (.p8). Needs --asc-key-id and --asc-issuer, and runs the store group
 --asc-key-id <id>      key ID of the API key
 --asc-issuer <id>      issuer ID, shown above the keys in App Store Connect, Users and Access, Integrations
---play-key <file>      Google Play service account JSON. Accepted; no Play check runs read-only yet
+--play-key <file>      Google Play service account JSON: runs the Play half of the store group (opens an edit, reads, deletes it)
+--package-name <id>    app to look up on Google Play (default: applicationId in the project)
 --web <dir>            web build to open for the runtime checks, if it is not found by itself
 --privacy-url <url>    privacy policy page to check
 --support-url <url>    support page to check

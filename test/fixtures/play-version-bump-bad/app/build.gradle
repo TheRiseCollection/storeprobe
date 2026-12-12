@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.example.app'
+    defaultConfig {
+        applicationId "com.example.app"
+        minSdk 24
+        targetSdk 36
+        versionCode 42
+        versionName "1.3.0"
+    }
+}

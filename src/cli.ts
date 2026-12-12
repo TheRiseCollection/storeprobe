@@ -12,7 +12,8 @@ import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
 import { checkStore } from "./checks/store.js";
-import { ascClient } from "./store-client.js";
+import { checkPlay, projectPlay } from "./checks/play.js";
+import { ascClient, withPlayEdit } from "./store-client.js";
 import { init } from "./init.js";
 import { applyBaseline, writeBaseline } from "./baseline.js";
 import { explain } from "./explain.js";
@@ -47,7 +48,9 @@ options:
                          store group. Read-only, GET requests only. The key never leaves your machine.
   --asc-key-id <id>      key ID of that API key
   --asc-issuer <id>      issuer ID shown above the keys in App Store Connect, Users and Access, Integrations
-  --play-key <file>      Google Play service account JSON. Accepted, but no Play check can run read-only yet.
+  --play-key <file>      Google Play service account JSON: runs the Play half of the store group. It opens an edit to
+                         read tracks and listings, and always deletes it. Nothing is ever changed or published.
+  --package-name <id>    app to look up on Google Play (default: applicationId in the project)
   --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
                          the first of www/, dist/, build/ or <path> itself with an index.html
   -h, --help             show this help
@@ -84,6 +87,7 @@ const { values: flags, positionals } = (() => {
         "asc-key-id": { type: "string" },
         "asc-issuer": { type: "string" },
         "play-key": { type: "string" },
+        "package-name": { type: "string" },
         web: { type: "string" },
         "fail-on": { type: "string" },
         config: { type: "string" },
@@ -186,10 +190,15 @@ try {
   }
   if (groups.includes("store")) {
     const note = (m: string) => process.stderr.write(`storeprobe: ${m}\n`);
-    if (values["play-key"]) note("skipped Google Play checks: the Play Developer API reads tracks and listings only through an edit, which is not a GET request");
+    const files = isDir ? walk(target) : [];
     if (values["asc-key"]) {
       const get = ascClient({ keyFile: values["asc-key"], keyId: values["asc-key-id"]!, issuer: values["asc-issuer"]! });
-      findings.push(...await checkStore(get, { files: isDir ? walk(target) : [], bundleId: values["bundle-id"], note }));
+      findings.push(...await checkStore(get, { files, bundleId: values["bundle-id"], note }));
+    }
+    if (values["play-key"]) {
+      const pkg = values["package-name"] ?? projectPlay(files).applicationId;
+      if (!pkg) throw new Error("Google Play checks need the app's package name and none was found in the project. Pass --package-name.");
+      findings.push(...await withPlayEdit(values["play-key"], pkg, (get, edit) => checkPlay(get, edit, { files, note }), note));
     }
   }
   if (groups.includes("runtime")) {

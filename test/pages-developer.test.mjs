@@ -46,11 +46,26 @@ const withFile = async (text, files, status = 200) => {
   return checkPages({ developer: base }, undefined, { files });
 };
 
-test("pages-app-ads-txt: wrong certification id fails", async () => {
+test("pages-app-ads-txt: no line for the project's publisher is an error", async () => {
   const { found, base } = await run("pages-app-ads-txt-bad");
   assert.deepEqual(ids(found), ["pages-app-ads-txt"]);
   assert.equal(found[0].rule.severity, "error");
+  assert.equal(found[0].message, `${base}/app-ads.txt has google.com lines for pub-9999999999999999 but none for pub-1111111111111111`);
+});
+
+test("pages-app-ads-txt-cert: a wrong certification id is a warning, not an error", async () => {
+  const { found, base } = await run("pages-app-ads-txt-cert-bad");
+  assert.deepEqual(ids(found), ["pages-app-ads-txt-cert"]);
+  assert.equal(found[0].rule.severity, "warn");
   assert.equal(found[0].message, `${base}/app-ads.txt lists pub-1111111111111111 with certification id aaaaaaaaaaaaaaaa, not f08c47fec0942fa0`);
+});
+
+test("pages-app-ads-txt-cert: a DIRECT line without the field is a warning too; reseller-only and missing files stay errors", async () => {
+  const files = walk(project("1"));
+  assert.deepEqual(ids(await withFile("google.com, pub-1, DIRECT\n", files)), ["pages-app-ads-txt-cert"]);
+  assert.deepEqual(ids(await withFile("google.com, pub-1, RESELLER, f08c47fec0942fa0\n", files)), ["pages-app-ads-txt"]);
+  assert.deepEqual(ids(await withFile("", files, 404)), ["pages-app-ads-txt"]);
+  assert.deepEqual(ids(await withFile("google.com, pub-1, DIRECT\ngoogle.com, pub-1, RESELLER, f08c47fec0942fa0\n", files)), ["pages-app-ads-txt-cert"]);
 });
 
 test("pages-app-ads-txt: comments, variables, reseller lines, case and spacing still pass", async () => {
@@ -79,14 +94,14 @@ test("parseAppAds drops comments, blank lines, variables and the BOM, and reads 
 });
 
 test("appAdsProblem: reseller, missing cert, wrong cert, other publisher, empty", () => {
-  const p = (text, pub = "1") => appAdsProblem(parseAppAds(text), pub);
+  const p = (text, pub = "1") => { const x = appAdsProblem(parseAppAds(text), pub); return x && [x.id, x.text]; };
   assert.equal(p("google.com, pub-1, DIRECT, f08c47fec0942fa0"), undefined);
-  assert.equal(p("google.com, pub-1, DIRECT"), "lists pub-1 without the certification id f08c47fec0942fa0");
-  assert.equal(p("google.com, pub-1, RESELLER, f08c47fec0942fa0"), "lists pub-1 as RESELLER, not DIRECT");
-  assert.equal(p("google.com, pub-1, DIRECT, 0000000000000000"), "lists pub-1 with certification id 0000000000000000, not f08c47fec0942fa0");
-  assert.equal(p("google.com, pub-2, DIRECT, f08c47fec0942fa0"), "has google.com lines for pub-2 but none for pub-1");
-  assert.equal(p("adnetwork.com, pub-1, DIRECT, f08c47fec0942fa0"), "has no google.com line for pub-1");
-  assert.equal(p(""), "has no google.com line for pub-1");
+  assert.deepEqual(p("google.com, pub-1, DIRECT"), ["pages-app-ads-txt-cert", "lists pub-1 without the certification id f08c47fec0942fa0"]);
+  assert.deepEqual(p("google.com, pub-1, RESELLER, f08c47fec0942fa0"), ["pages-app-ads-txt", "lists pub-1 as RESELLER, not DIRECT"]);
+  assert.deepEqual(p("google.com, pub-1, DIRECT, 0000000000000000"), ["pages-app-ads-txt-cert", "lists pub-1 with certification id 0000000000000000, not f08c47fec0942fa0"]);
+  assert.deepEqual(p("google.com, pub-2, DIRECT, f08c47fec0942fa0"), ["pages-app-ads-txt", "has google.com lines for pub-2 but none for pub-1"]);
+  assert.deepEqual(p("adnetwork.com, pub-1, DIRECT, f08c47fec0942fa0"), ["pages-app-ads-txt", "has no google.com line for pub-1"]);
+  assert.deepEqual(p(""), ["pages-app-ads-txt", "has no google.com line for pub-1"]);
 });
 
 test("a DIRECT line wins over a reseller line for the same publisher, in either order", () => {
@@ -176,6 +191,14 @@ test("cli: --developer-url runs the pages group and exits 1 on a bad app-ads.txt
   assert.match(r.stdout, /^error  pages-app-ads-txt/m);
 });
 
+test("cli: a wrong certification id exits 0 by default and 1 with --fail-on warn", async () => {
+  const base = await serveFixture("pages-app-ads-txt-cert-bad");
+  const r = await probe(["check", fixture("pages-app-ads-txt-cert-bad"), "--developer-url", base]);
+  assert.equal(r.code, 0);
+  assert.match(r.stdout, /^warn   pages-app-ads-txt-cert/m);
+  assert.equal((await probe(["check", fixture("pages-app-ads-txt-cert-bad"), "--developer-url", base, "--fail-on", "warn"])).code, 1);
+});
+
 test("cli: developer-url can be set in the config file", async () => {
   const base = await serveFixture("pages-app-ads-txt-good");
   const cwd = tempProject({ "storeprobe.config.json": JSON.stringify({ "developer-url": base }) });
@@ -192,5 +215,6 @@ test("cli: --developer-url must be a URL", async () => {
 test("cli: --help and explain know the new flag and rules", async () => {
   assert.match((await probe(["--help"])).stdout, /--developer-url <url>/);
   assert.match((await probe(["explain", "pages-app-ads-txt"])).stdout, /f08c47fec0942fa0/);
+  assert.match((await probe(["explain", "pages-app-ads-txt-cert"])).stdout, /optional/);
   assert.match((await probe(["explain", "pages-developer-url"])).stdout, /checks: The developer URL does not redirect/);
 });

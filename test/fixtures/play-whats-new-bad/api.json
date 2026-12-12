@@ -1,0 +1,61 @@
+{
+  "/androidpublisher/v3/applications/com.example.app/edits/EDIT1/tracks": {
+    "status": 200,
+    "body": {
+      "tracks": [
+        {
+          "track": "internal",
+          "releases": [
+            {
+              "status": "completed",
+              "versionCodes": [
+                "99"
+              ]
+            }
+          ]
+        },
+        {
+          "track": "production",
+          "releases": [
+            {
+              "name": "1.2.0",
+              "status": "completed",
+              "versionCodes": [
+                "42"
+              ],
+              "releaseNotes": [
+                {
+                  "language": "en-US",
+                  "text": "Bug fixes (en-US)"
+                }
+              ]
+            },
+            {
+              "name": "1.1.0",
+              "status": "completed",
+              "versionCodes": [
+                "30"
+              ],
+              "releaseNotes": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "/androidpublisher/v3/applications/com.example.app/edits/EDIT1/listings": {
+    "status": 200,
+    "body": {
+      "listings": [
+        {
+          "language": "en-US",
+          "title": "Budget Buddy"
+        },
+        {
+          "language": "de-DE",
+          "title": "Budget Buddy"
+        }
+      ]
+    }
+  }
+}

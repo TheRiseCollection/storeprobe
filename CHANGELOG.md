@@ -2,11 +2,14 @@
 
 ## 0.3.0
 
-- 50 rules, up from 41, and a fifth group, `store`.
+- 51 rules, up from 41, and a fifth group, `store`.
 - `pages-app-ads-txt` (error) and `pages-developer-url` (warn), with `--developer-url`: the developer site must serve an app-ads.txt that lists your AdMob publisher as `google.com, pub-XXXX, DIRECT, f08c47fec0942fa0`, and not redirect to another host. Skipped when the project has no AdMob app ID.
+- `pages-app-ads-txt-cert` (warn): a DIRECT line for your publisher without Google's certification id, or with another one, is a warning, not an error, because the IAB spec makes the field optional. A missing file or no matching publisher is still an error.
 - `metadata-ios-keyword-repeat`, `metadata-ios-keyword-plural` and `metadata-ios-keyword-unused` (all warn) on fastlane iOS keywords.txt.
 - The opt-in `store` group, run with `--asc-key`, `--asc-key-id` and `--asc-issuer`: `store-sub-terms`, `store-sub-review-shot`, `store-version-bump` and `store-whats-new`. It reads App Store Connect with GET requests only, signed with an ES256 token made by node:crypto, and adds no dependency.
-- `--bundle-id`, and `--play-key` (accepted; Google Play checks wait on a read-only way to read tracks).
+- `--bundle-id`.
+- Google Play in the store group, with `--play-key <service-account.json>` and `--package-name` (default: the project's applicationId). The service account signs an RS256 token with node:crypto, no new dependency. `store-version-bump` also checks the versionCode against the production track, and `store-whats-new` the production release notes for every listing language. The Play API reads only inside an edit, so storeprobe sends exactly three requests that are not GET (token, open an edit, delete it), always deletes the edit, and never saves one.
+- The `store-whats-new` fix text no longer mentions fastlane.
 
 ## 0.2.0
 
