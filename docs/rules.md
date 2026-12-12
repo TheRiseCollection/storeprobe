@@ -58,6 +58,9 @@ storeprobe has 41 rules in 4 groups. Every finding prints its rule id, so you ca
 | `artifact-16kb-page` | artifact | error | Google | Native libraries support 16 KB memory pages | [16 KB page size](https://developer.android.com/guide/practices/page-sizes) |
 | `pages-app-ads-txt` | pages | error | Apple and Google | The developer site serves an app-ads.txt that lists your AdMob publisher | [app-ads.txt](https://support.google.com/admob/answer/9363762) |
 | `pages-developer-url` | pages | warn | Apple and Google | The developer URL does not redirect to another host | [app-ads.txt](https://support.google.com/admob/answer/9363762) |
+| `metadata-ios-keyword-repeat` | static | warn | Apple | Keywords do not repeat words from the app name or subtitle | [Keywords](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
+| `metadata-ios-keyword-plural` | static | warn | Apple | Keywords list a word once, not as both singular and plural | [Keywords](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
+| `metadata-ios-keyword-unused` | static | warn | Apple | Keywords use most of the 100 characters | [Keywords](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
 
 ## Limits
 

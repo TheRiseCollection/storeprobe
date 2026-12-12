@@ -256,6 +256,24 @@ const list: Rule[] = [
     title: "The developer URL does not redirect to another host",
     fix: "Enter the final URL as the developer website in App Store Connect and Play Console. Ad networks read app-ads.txt from the domain in the listing, so a redirect to another host can hide it.",
   },
+  {
+    id: "metadata-ios-keyword-repeat", severity: "warn", group: "static", store: "Apple", guideline: "Keywords",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "Keywords do not repeat words from the app name or subtitle",
+    fix: "Delete the keyword from keywords.txt. App Store search already indexes the name and subtitle, so a repeat only wastes characters.",
+  },
+  {
+    id: "metadata-ios-keyword-plural", severity: "warn", group: "static", store: "Apple", guideline: "Keywords",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "Keywords list a word once, not as both singular and plural",
+    fix: "Keep one form in keywords.txt. App Store search matches the plural and the singular of a keyword.",
+  },
+  {
+    id: "metadata-ios-keyword-unused", severity: "warn", group: "static", store: "Apple", guideline: "Keywords",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "Keywords use most of the 100 characters",
+    fix: "Add more keywords until keywords.txt is at least 80 of its 100 characters. Unused space is search reach you do not get.",
+  },
 ];
 
 export const RULES: Record<string, Rule> = Object.fromEntries(list.map((r) => [r.id, r]));

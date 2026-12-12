@@ -1,4 +1,5 @@
-import { closeSync, openSync, readSync } from "node:fs";
+import { closeSync, existsSync, openSync, readSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { RULES, finding, type Rule } from "../rules.js";
 import type { Finding } from "../rules.js";
 import { read } from "../project.js";
@@ -69,6 +70,38 @@ export function imageSize(path: string): [number, number] | undefined {
 
 const norm = (p: string) => p.replace(/\\/g, "/");
 
+const KEYWORDS_MIN = 80;
+const wordsOf = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(" ");
+const splitKeywords = (s: string) => s.split(",").map((k) => k.trim().toLowerCase()).filter(Boolean);
+
+// What `plural` could be the plural of, by the plain English rules: city/cities, box/boxes, meet/meets.
+// ponytail: no irregular plurals (mouse/mice) and "news"/"new" is a false hit; a singular under 3 letters is ignored so "gas" is not "ga" + s.
+function singulars(plural: string): string[] {
+  const out: string[] = [];
+  if (plural.endsWith("ies")) out.push(plural.slice(0, -3) + "y");
+  if (/(?:s|x|z|ch|sh)es$/.test(plural)) out.push(plural.slice(0, -2));
+  if (plural.endsWith("s") && !plural.endsWith("ss")) out.push(plural.slice(0, -1));
+  return out.filter((s) => s.length >= 3);
+}
+
+function checkKeywords(file: string, text: string): Finding[] {
+  const out: Finding[] = [];
+  const keywords = splitKeywords(text);
+  const dir = dirname(file);
+  const sibling = (name: string) => (existsSync(join(dir, name)) ? wordsOf(read(join(dir, name))) : "");
+  const used = [sibling("name.txt"), sibling("subtitle.txt")].filter(Boolean).map((t) => ` ${t} `);
+  const repeats = keywords.filter((k) => used.some((t) => t.includes(` ${wordsOf(k)} `)) && wordsOf(k));
+  if (repeats.length) out.push(finding("metadata-ios-keyword-repeat", `already in name.txt or subtitle.txt: ${repeats.join(", ")}`, file));
+
+  const set = new Set(keywords);
+  const pairs = [...set].flatMap((p) => singulars(p).filter((s) => set.has(s)).map((s) => `${s} and ${p}`));
+  if (pairs.length) out.push(finding("metadata-ios-keyword-plural", `both forms are listed: ${pairs.join(", ")}`, file));
+
+  const length = [...text.replace(/\r?\n$/, "")].length;
+  if (length < KEYWORDS_MIN) out.push(finding("metadata-ios-keyword-unused", `keywords.txt uses ${length} of ${IOS_LIMITS.keywords} characters, aim for at least ${KEYWORDS_MIN}`, file));
+  return out;
+}
+
 export function checkMetadata(files: string[]): Finding[] {
   const out: Finding[] = [];
   for (const file of files) {
@@ -77,10 +110,12 @@ export function checkMetadata(files: string[]): Finding[] {
     if (text) {
       const [, android, field] = text;
       const limit = (android ? PLAY_LIMITS : IOS_LIMITS)[field];
-      const length = limit && [...read(file).replace(/\r?\n$/, "")].length;
+      const body = read(file);
+      const length = limit && [...body.replace(/\r?\n$/, "")].length;
       if (limit && length > limit) {
         out.push(finding(android ? "metadata-play-length" : "metadata-ios-length", `${field} is ${length} characters, the limit is ${limit}`, file));
       }
+      if (!android && field === "keywords") out.push(...checkKeywords(file, body));
       continue;
     }
     if (!/\.(png|jpe?g)$/i.test(p)) continue;
