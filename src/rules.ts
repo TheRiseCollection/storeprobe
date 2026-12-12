@@ -1,5 +1,5 @@
 export type Severity = "error" | "warn";
-export type Group = "static" | "artifact" | "pages" | "runtime";
+export type Group = "static" | "artifact" | "pages" | "runtime" | "store";
 
 export interface Rule {
   id: string;
@@ -243,6 +243,60 @@ const list: Rule[] = [
     url: "https://developer.android.com/guide/practices/page-sizes",
     title: "Native libraries support 16 KB memory pages",
     fix: "Build with AGP 8.5.1 or newer and NDK r28 or newer, or add -Wl,-z,max-page-size=16384 to the linker flags, and update any prebuilt .so files. Google Play blocks updates without it from 1 February 2027.",
+  },
+  {
+    id: "pages-app-ads-txt", severity: "error", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
+    url: "https://support.google.com/admob/answer/9363762",
+    title: "The developer site serves an app-ads.txt that lists your AdMob publisher",
+    fix: "Serve https://<your domain>/app-ads.txt with the line google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0 (your publisher ID is in AdMob under Settings, Account), and enter that domain as the developer URL in the store listing.",
+  },
+  {
+    id: "pages-developer-url", severity: "warn", group: "pages", store: "Apple and Google", guideline: "app-ads.txt",
+    url: "https://support.google.com/admob/answer/9363762",
+    title: "The developer URL does not redirect to another host",
+    fix: "Enter the final URL as the developer website in App Store Connect and Play Console. Ad networks read app-ads.txt from the domain in the listing, so a redirect to another host can hide it.",
+  },
+  {
+    id: "metadata-ios-keyword-repeat", severity: "warn", group: "static", store: "Apple", guideline: "Keywords",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "Keywords do not repeat words from the app name or subtitle",
+    fix: "Delete the keyword from keywords.txt. App Store search already indexes the name and subtitle, so a repeat only wastes characters.",
+  },
+  {
+    id: "metadata-ios-keyword-plural", severity: "warn", group: "static", store: "Apple", guideline: "Keywords",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "Keywords list a word once, not as both singular and plural",
+    fix: "Keep one form in keywords.txt. App Store search matches the plural and the singular of a keyword.",
+  },
+  {
+    id: "metadata-ios-keyword-unused", severity: "warn", group: "static", store: "Apple", guideline: "Keywords",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "Keywords use most of the 100 characters",
+    fix: "Add more keywords until keywords.txt is at least 80 of its 100 characters. Unused space is search reach you do not get.",
+  },
+  {
+    id: "store-sub-terms", severity: "error", group: "store", store: "Apple", guideline: "3.1.2(c)",
+    url: `${APPLE_GUIDELINES}#subscriptions`,
+    title: "Apps with auto-renewing subscriptions link Terms of Use or a custom EULA",
+    fix: "Add a Terms of Use link to the App Description in every locale (Apple's standard EULA is https://www.apple.com/legal/internet-services/itunes/dev/stdeula/), or upload a custom EULA under App Information in App Store Connect.",
+  },
+  {
+    id: "store-sub-review-shot", severity: "error", group: "store", store: "Apple", guideline: "2.1(b)",
+    url: `${APPLE_GUIDELINES}#app-completeness`,
+    title: "Every subscription has a review screenshot",
+    fix: "Open the subscription in App Store Connect and upload a screenshot of the screen where it is offered under Review Information. A subscription without one stays in Missing Metadata and cannot be reviewed.",
+  },
+  {
+    id: "store-version-bump", severity: "error", group: "store", store: "Apple", guideline: "Version number",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "The version is above the live App Store version",
+    fix: "Raise CFBundleShortVersionString (MARKETING_VERSION) above the live version and rebuild. App Store Connect rejects a submission that does not go up.",
+  },
+  {
+    id: "store-whats-new", severity: "warn", group: "store", store: "Apple", guideline: "Version information",
+    url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    title: "What's New is filled in for every locale",
+    fix: "Write the release notes for each locale of the version in App Store Connect, or in fastlane/metadata/<locale>/release_notes.txt.",
   },
 ];
 

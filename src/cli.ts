@@ -11,12 +11,14 @@ import { checkMetadata } from "./checks/metadata.js";
 import { checkArtifact } from "./checks/artifact.js";
 import { checkPages, findAccounts } from "./checks/pages.js";
 import { checkRuntime } from "./checks/runtime.js";
+import { checkStore } from "./checks/store.js";
+import { ascClient } from "./store-client.js";
 import { init } from "./init.js";
 import { applyBaseline, writeBaseline } from "./baseline.js";
 import { explain } from "./explain.js";
 import { loadConfig, applyRules, CONFIG_FILE } from "./config.js";
 
-const GROUPS = ["static", "artifact", "pages", "runtime"];
+const GROUPS = ["static", "artifact", "pages", "runtime", "store"];
 
 const USAGE = `usage: storeprobe check <path> [options]
        storeprobe init [--force]   write a starter ${CONFIG_FILE} and a GitHub workflow
@@ -38,6 +40,14 @@ options:
   --privacy-url <url>    privacy policy page to load and check (runs the pages group)
   --support-url <url>    support page to load and check
   --deletion-url <url>   account deletion page to load and check
+  --developer-url <url>  developer website from the store listing: checks it does not redirect to another host
+                         and that its /app-ads.txt lists the AdMob publisher found in <path>
+  --bundle-id <id>       app to look up for the store group (default: found in the project)
+  --asc-key <file>       App Store Connect API key (.p8), with --asc-key-id and --asc-issuer: runs the
+                         store group. Read-only, GET requests only. The key never leaves your machine.
+  --asc-key-id <id>      key ID of that API key
+  --asc-issuer <id>      issuer ID shown above the keys in App Store Connect, Users and Access, Integrations
+  --play-key <file>      Google Play service account JSON. Accepted, but no Play check can run read-only yet.
   --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
                          the first of www/, dist/, build/ or <path> itself with an index.html
   -h, --help             show this help
@@ -68,6 +78,12 @@ const { values: flags, positionals } = (() => {
         "privacy-url": { type: "string" },
         "support-url": { type: "string" },
         "deletion-url": { type: "string" },
+        "developer-url": { type: "string" },
+        "bundle-id": { type: "string" },
+        "asc-key": { type: "string" },
+        "asc-key-id": { type: "string" },
+        "asc-issuer": { type: "string" },
+        "play-key": { type: "string" },
         web: { type: "string" },
         "fail-on": { type: "string" },
         config: { type: "string" },
@@ -124,9 +140,15 @@ const targetSdk = Number(values["target-sdk"]);
 if (!Number.isInteger(targetSdk)) fail(`--target-sdk must be a number, got ${values["target-sdk"]}`);
 if (values.web && !(existsSync(values.web) && statSync(values.web).isDirectory())) fail(`--web must be a folder, got ${values.web}`);
 
-const urls = { privacy: values["privacy-url"], support: values["support-url"], deletion: values["deletion-url"] };
+const urls = { privacy: values["privacy-url"], support: values["support-url"], deletion: values["deletion-url"], developer: values["developer-url"] };
 for (const [name, url] of Object.entries(urls)) {
   if (url && !URL.canParse(url)) fail(`--${name}-url must be a full URL, got ${url}`);
+}
+
+const asc = ["asc-key", "asc-key-id", "asc-issuer"] as const;
+if (asc.some((k) => values[k]) && !asc.every((k) => values[k])) fail("--asc-key, --asc-key-id and --asc-issuer go together");
+for (const k of ["asc-key", "play-key"] as const) {
+  if (values[k] && !(existsSync(values[k]!) && statSync(values[k]!).isFile())) fail(`--${k} must be a file, got ${values[k]}`);
 }
 
 const isDir = statSync(target).isDirectory();
@@ -136,6 +158,7 @@ const applies: Record<string, boolean> = {
   artifact: !isDir && /\.(ipa|aab|apk)$/i.test(target),
   pages: Object.values(urls).some(Boolean),
   runtime: Boolean(web),
+  store: Boolean(values["asc-key"] || values["play-key"]),
 };
 const groups = values.checks ? values.checks.split(",").map((g) => g.trim()) : GROUPS.filter((g) => applies[g]);
 for (const g of groups) {
@@ -157,7 +180,18 @@ try {
     findings.push(...checkIos(files), ...checkDevServer(files), ...checkAndroid(files, targetSdk), ...checkMetadata(files));
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
-  if (groups.includes("pages")) findings.push(...await checkPages(urls, isDir ? findAccounts(walk(target)) : undefined));
+  if (groups.includes("pages")) {
+    const files = isDir ? walk(target) : undefined;
+    findings.push(...await checkPages(urls, files && findAccounts(files), { files, note: (m) => process.stderr.write(`storeprobe: ${m}\n`) }));
+  }
+  if (groups.includes("store")) {
+    const note = (m: string) => process.stderr.write(`storeprobe: ${m}\n`);
+    if (values["play-key"]) note("skipped Google Play checks: the Play Developer API reads tracks and listings only through an edit, which is not a GET request");
+    if (values["asc-key"]) {
+      const get = ascClient({ keyFile: values["asc-key"], keyId: values["asc-key-id"]!, issuer: values["asc-issuer"]! });
+      findings.push(...await checkStore(get, { files: isDir ? walk(target) : [], bundleId: values["bundle-id"], note }));
+    }
+  }
   if (groups.includes("runtime")) {
     try {
       findings.push(...await checkRuntime(web!));

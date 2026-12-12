@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.example.app</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-1111111111111111~2222222222</string>
+</dict>
+</plist>

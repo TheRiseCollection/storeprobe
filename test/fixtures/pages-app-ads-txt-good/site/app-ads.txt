@@ -1,0 +1,5 @@
+# Example Games app-ads.txt
+
+contact=ads@example.com
+google.com, pub-9999999999999999, RESELLER, f08c47fec0942fa0
+GOOGLE.COM, PUB-1111111111111111, direct, F08C47FEC0942FA0  # our AdMob account

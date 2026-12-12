@@ -1,0 +1,141 @@
+{
+  "/v1/apps?filter[bundleId]=com.example.app&limit=1": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "type": "apps",
+          "id": "6400000001",
+          "attributes": {
+            "bundleId": "com.example.app",
+            "name": "Budget Buddy"
+          }
+        }
+      ]
+    }
+  },
+  "/v1/apps/6400000001/appStoreVersions?limit=200": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "type": "appStoreVersions",
+          "id": "v0",
+          "attributes": {
+            "versionString": "1.1.0",
+            "appStoreState": "REPLACED_WITH_NEW_VERSION",
+            "platform": "IOS"
+          }
+        }
+      ],
+      "links": {
+        "next": "https://api.appstoreconnect.apple.com/v1/apps/6400000001/appStoreVersions?cursor=AAAA&limit=200"
+      }
+    }
+  },
+  "/v1/apps/6400000001/appStoreVersions?cursor=AAAA&limit=200": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "type": "appStoreVersions",
+          "id": "v1",
+          "attributes": {
+            "versionString": "1.2.0",
+            "appStoreState": "READY_FOR_SALE",
+            "platform": "IOS"
+          }
+        },
+        {
+          "type": "appStoreVersions",
+          "id": "v2",
+          "attributes": {
+            "versionString": "1.3.0",
+            "appStoreState": "PREPARE_FOR_SUBMISSION",
+            "platform": "IOS"
+          }
+        }
+      ]
+    }
+  },
+  "/v1/appStoreVersions/v2/appStoreVersionLocalizations?limit=200": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "type": "appStoreVersionLocalizations",
+          "id": "l-en-US",
+          "attributes": {
+            "locale": "en-US",
+            "description": "Budget Buddy plans every dollar.\n\nPhotos: https://example.com/photos\nPrivacy: https://example.com/privacy",
+            "whatsNew": "Faster sync."
+          }
+        },
+        {
+          "type": "appStoreVersionLocalizations",
+          "id": "l-de-DE",
+          "attributes": {
+            "locale": "de-DE",
+            "description": "Budget Buddy plant jeden Euro.\n\nNutzungsbedingungen: https://example.com/terms",
+            "whatsNew": "Schnellere Synchronisierung."
+          }
+        }
+      ]
+    }
+  },
+  "/v1/apps/6400000001/subscriptionGroups?limit=200": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "type": "subscriptionGroups",
+          "id": "g1"
+        }
+      ]
+    }
+  },
+  "/v1/subscriptionGroups/g1/subscriptions?limit=200": {
+    "status": 200,
+    "body": {
+      "data": [
+        {
+          "type": "subscriptions",
+          "id": "s1",
+          "attributes": {
+            "name": "com.example.app.pro.monthly",
+            "productId": "com.example.app.pro.monthly",
+            "state": "APPROVED",
+            "subscriptionPeriod": "ONE_MONTH"
+          }
+        }
+      ]
+    }
+  },
+  "/v1/subscriptions/s1/appStoreReviewScreenshot": {
+    "status": 200,
+    "body": {
+      "data": {
+        "type": "subscriptionAppStoreReviewScreenshots",
+        "id": "shot-review.png",
+        "attributes": {
+          "fileName": "review.png",
+          "assetDeliveryState": {
+            "state": "COMPLETE"
+          }
+        }
+      }
+    }
+  },
+  "/v1/apps/6400000001/endUserLicenseAgreement": {
+    "status": 404,
+    "body": {
+      "errors": [
+        {
+          "status": "404",
+          "code": "NOT_FOUND",
+          "title": "The specified resource does not exist"
+        }
+      ]
+    }
+  }
+}

@@ -20,15 +20,22 @@ npx playwright install chromium
 Options:
 
 ```
---checks <list>        groups to run, comma separated: static,artifact,pages,runtime
+--checks <list>        groups to run, comma separated: static,artifact,pages,runtime,store
 --format <fmt>         text (default), json, sarif or junit
 --fail-on <level>      error (default), warn or never
 --config <file>        config file (default: ./storeprobe.config.json if there is one)
 --target-sdk <n>       lowest targetSdk Google Play accepts (default 36)
+--bundle-id <id>       app to look up for the store group (default: read from the project)
+--asc-key <file>       App Store Connect API key (.p8). Needs --asc-key-id and --asc-issuer, and runs the store group
+--asc-key-id <id>      key ID of the API key
+--asc-issuer <id>      issuer ID, shown above the keys in App Store Connect, Users and Access, Integrations
+--play-key <file>      Google Play service account JSON. Accepted; no Play check runs read-only yet
 --web <dir>            web build to open for the runtime checks, if it is not found by itself
 --privacy-url <url>    privacy policy page to check
 --support-url <url>    support page to check
 --deletion-url <url>   account deletion page to check
+--developer-url <url>  developer website from the store listing: no redirect to another host, and its
+                       /app-ads.txt lists the AdMob publisher found in the project (skipped without an AdMob ID)
 ```
 
 Exit codes: 0 when nothing is found at or above `--fail-on`, 1 when something is, 2 for bad usage, a bad config or a check that could not run.
