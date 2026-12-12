@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- README banner loads from an absolute URL, so it shows on the npm page too.
+
 ## 0.3.0
 
 - 51 rules, up from 41, and a fifth group, `store`.

@@ -1,4 +1,4 @@
-<img src="assets/social-preview.png" alt="storeprobe: check an app against App Store and Google Play rules before you submit it">
+<img src="https://raw.githubusercontent.com/TheRiseCollection/storeprobe/main/assets/social-preview.png" alt="storeprobe: check an app against App Store and Google Play rules before you submit it">
 
 # storeprobe
 
