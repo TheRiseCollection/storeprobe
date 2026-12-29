@@ -35,6 +35,13 @@ jobs:
         uses: ./
         with:
           path: test/fixtures/web-throw
+      - name: Its runtime checks ran (the next text report overwrites this one)
+        env:
+          ROOT_CODE: ${{ steps.root.outputs.exit-code }}
+          ROOT_REPORT: ${{ steps.root.outputs.report }}
+        run: |
+          test "$ROOT_CODE" = 1
+          grep -q '^ran: static, runtime$' "$ROOT_REPORT"
       - name: Clean iOS project with a web build, SARIF out
         id: good
         uses: ./
@@ -52,14 +59,10 @@ jobs:
         env:
           GOOD_CODE: ${{ steps.good.outputs.exit-code }}
           GOOD_REPORT: ${{ steps.good.outputs.report }}
-          ROOT_CODE: ${{ steps.root.outputs.exit-code }}
-          ROOT_REPORT: ${{ steps.root.outputs.report }}
           BAD_OUTCOME: ${{ steps.bad.outcome }}
           BAD_CODE: ${{ steps.bad.outputs.exit-code }}
         run: |
           node -v | grep '^v24\.' # the action runs on Node 22 and gives the job its own back
-          test "$ROOT_CODE" = 1
-          grep -q '^ran: static, runtime$' "$ROOT_REPORT"
           test "$GOOD_CODE" = 0
           node -e 'const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (r.version !== "2.1.0") process.exit(1)' "$GOOD_REPORT"
           test "$BAD_OUTCOME" = failure
