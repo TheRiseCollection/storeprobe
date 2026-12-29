@@ -21,7 +21,7 @@ error  ios-usage-string  ScanView.swift:9
        see: Apple 5.1.1
 ```
 
-51 rules so far. [docs/rules.md](docs/rules.md) lists every one, with a link to the Apple or Google rule behind it.
+52 rules so far. [docs/rules.md](docs/rules.md) lists every one, with a link to the Apple or Google rule behind it.
 
 ## Put it in CI
 

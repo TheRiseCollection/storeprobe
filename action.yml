@@ -19,7 +19,7 @@ inputs:
     description: Upload the report to GitHub code scanning. Needs format sarif and the security-events write permission.
     default: "false"
   node-version:
-    description: Node version to run storeprobe with.
+    description: Node version to run storeprobe with. Later steps of your job get their own Node back.
     default: "22"
 
 outputs:
@@ -33,7 +33,12 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v7
+    - name: Note the job's own Node
+      id: own
+      shell: bash
+      run: if node=$(command -v node); then echo "dir=$(dirname "$node")" >> "$GITHUB_OUTPUT"; fi # empty without a Node: nothing to give back
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node-version }}
 
@@ -66,7 +71,8 @@ runs:
         case " $SP_ARGS $(cat "$cfg" 2>/dev/null) " in
           *--web*|*\"web\"*|*-url*|*pages*|*runtime*) need=true ;;
         esac
-        if [ -d "$SP_PATH/www" ] || [ -d "$SP_PATH/dist" ]; then need=true; fi
+        # The same places the CLI looks for a web build.
+        for d in www dist build .; do if [ -f "$SP_PATH/$d/index.html" ]; then need=true; fi; done
         echo "need=$need" >> "$GITHUB_OUTPUT"
 
     - name: Install Chromium
@@ -106,10 +112,15 @@ runs:
 
     - name: Upload SARIF
       if: inputs.upload-sarif == 'true' && steps.run.outputs.exit-code != '2'
-      uses: github/codeql-action/upload-sarif@v4
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         sarif_file: ${{ steps.run.outputs.report }}
         category: storeprobe
+
+    - name: Give the job its own Node back
+      if: always() && steps.own.outputs.dir != ''
+      shell: bash
+      run: echo "${{ steps.own.outputs.dir }}" >> "$GITHUB_PATH"
 
     - name: Fail on errors
       shell: bash

@@ -65,6 +65,7 @@ test("Play screenshot sizes: phone limits and aspect ratio", () => {
     [`${dir}/ok.png`]: png(1080, 1920),
     [`${dir}/small.png`]: png(300, 600),
     [`${dir}/tall.png`]: png(1000, 2500),
+    [`${dir}/phone.png`]: png(1080, 2340),   // 2.17: under Google's 2.3
   });
   assert.deepEqual(ids(found), ["metadata-play-screenshot-size", "metadata-play-screenshot-size"]);
 });

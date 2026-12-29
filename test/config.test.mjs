@@ -63,7 +63,7 @@ test("storeprobe.config.json is read from the folder storeprobe runs in", () => 
 });
 
 test("unknown keys and rule ids are ignored with a warning", () => {
-  const r = run(["check", fixture("empty"), "--config", config("unknown.json")]);
+  const r = run(["check", fixture("android-good"), "--config", config("unknown.json")]);
   assert.equal(r.status, 0);
   assert.match(r.stderr, /ignoring unknown key "colour"/);
   assert.match(r.stderr, /ignoring unknown rule "no-such-rule"/);

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { checkRuntime } from "../dist/checks/runtime.js";
-import { fixture } from "./helpers.mjs";
+import { fixture, tempProject } from "./helpers.mjs";
 
 const ids = async (name) => (await checkRuntime(fixture(name))).map((f) => f.rule.id);
 
@@ -81,9 +81,15 @@ test("the CLI runs runtime checks on a build folder passed as the path", () => {
 
 test("auto-detected runtime checks are skipped when Chromium is missing", () => {
   const env = { ...process.env, PLAYWRIGHT_BROWSERS_PATH: "/nonexistent" };
-  const auto = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/capacitor-app"], { encoding: "utf8", env });
+  const app = tempProject({ "www/index.html": "<p>app</p>", "android/app/src/main/AndroidManifest.xml": "<manifest/>" });
+  const auto = spawnSync(process.execPath, ["dist/cli.js", "check", app], { encoding: "utf8", env });
   assert.equal(auto.status, 0);
   assert.match(auto.stderr, /skipped runtime checks, Chromium is not installed/);
+  assert.match(auto.stdout, /\nran: static; skipped: runtime \(Chromium is not installed\)\n$/);
+  // Nothing but a web build, and it could not be loaded: nothing was checked, so not a pass.
+  const none = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/capacitor-app"], { encoding: "utf8", env });
+  assert.equal(none.status, 2);
+  assert.match(none.stderr, /nothing was checked/);
   const asked = spawnSync(process.execPath, ["dist/cli.js", "check", "test/fixtures/capacitor-app", "--checks", "runtime"], { encoding: "utf8", env });
   assert.equal(asked.status, 2);
 });

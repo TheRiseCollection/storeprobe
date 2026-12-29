@@ -1,6 +1,6 @@
 # Rules
 
-storeprobe has 51 rules in 5 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
+storeprobe has 52 rules in 5 groups. Every finding prints its rule id, so you can look it up here or turn it off in the config file ([config.md](config.md)).
 
 ## Groups
 
@@ -26,6 +26,7 @@ storeprobe has 51 rules in 5 groups. Every finding prints its rule id, so you ca
 | `android-ad-id` | static | error | Google | Apps with an ads SDK keep the AD_ID permission | [Advertising ID](https://support.google.com/googleplay/android-developer/answer/6048248) |
 | `android-ad-id-unused` | static | warn | Google | AD_ID is only declared when something uses it | [Advertising ID](https://support.google.com/googleplay/android-developer/answer/6048248) |
 | `android-target-sdk` | static | error | Google | targetSdk meets the Google Play floor | [Target API level](https://developer.android.com/google/play/requirements/target-sdk) |
+| `android-target-sdk-unread` | static | warn | Google | targetSdk is a number storeprobe can read, not a name such as `flutter.targetSdkVersion` | [Target API level](https://developer.android.com/google/play/requirements/target-sdk) |
 | `android-ump-consent` | static | error | Google | Apps with AdMob ask for consent before loading ads | [EU user consent policy](https://developers.google.com/admob/android/privacy) |
 | `metadata-ios-length` | static | error | Apple | fastlane iOS metadata fits the App Store Connect limits | [Field limits](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information) |
 | `metadata-play-length` | static | error | Google | fastlane Play metadata fits the Google Play limits | [Store listing limits](https://support.google.com/googleplay/android-developer/answer/9859152) |

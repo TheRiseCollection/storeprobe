@@ -83,6 +83,12 @@ const list: Rule[] = [
     fix: "Raise targetSdk to the current floor and test the behavior changes for that API level. Use --target-sdk to change the floor.",
   },
   {
+    id: "android-target-sdk-unread", severity: "warn", group: "static", store: "Google", guideline: "Target API level",
+    url: "https://developer.android.com/google/play/requirements/target-sdk",
+    title: "targetSdk is a number storeprobe can read",
+    fix: "Write the number in build.gradle, or run storeprobe on the built .aab or .apk. In Flutter, flutter.targetSdkVersion follows your Flutter version.",
+  },
+  {
     id: "android-ump-consent", severity: "error", group: "static", store: "Google", guideline: "EU user consent policy",
     url: "https://developers.google.com/admob/android/privacy",
     title: "Apps with AdMob ask for consent before loading ads",
