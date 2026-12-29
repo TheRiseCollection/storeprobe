@@ -36,7 +36,7 @@ runs:
     - name: Note the job's own Node
       id: own
       shell: bash
-      run: echo "dir=$(dirname "$(command -v node)")" >> "$GITHUB_OUTPUT"
+      run: if node=$(command -v node); then echo "dir=$(dirname "$node")" >> "$GITHUB_OUTPUT"; fi # empty without a Node: nothing to give back
 
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:

@@ -51,9 +51,12 @@ test("a manifest at the module root is checked, a debug one is not", () => {
 
 test("a targetSdk given by name is a warning, unless its number is in the project", () => {
   const app = (extra) => ids(check(tempProject({ "app/src/main/AndroidManifest.xml": "<manifest/>", ...extra })));
-  for (const line of ["targetSdkVersion flutter.targetSdkVersion", "targetSdk = flutter.targetSdkVersion", "targetSdk = libs.versions.targetSdk.get().toInt()"]) {
+  for (const line of ["targetSdkVersion flutter.targetSdkVersion", "targetSdkVersion(flutter.targetSdkVersion)", "targetSdk = flutter.targetSdkVersion", "targetSdk = libs.versions.targetSdk.get().toInt()"]) {
     assert.deepEqual(app({ "app/build.gradle": `defaultConfig {\n  ${line}\n}` }), ["android-target-sdk-unread"], line);
   }
+  // Kotlin's call form is a number like any other.
+  assert.deepEqual(app({ "app/build.gradle.kts": "defaultConfig {\n  targetSdkVersion(36)\n}" }), []);
+  assert.deepEqual(app({ "app/build.gradle.kts": "defaultConfig {\n  targetSdkVersion(30)\n}" }), ["android-target-sdk"]);
   const named = { "app/build.gradle": "targetSdkVersion rootProject.ext.targetSdkVersion" };
   assert.deepEqual(app({ ...named, "variables.gradle": "ext {\n  targetSdkVersion = 36\n}" }), []);
   assert.deepEqual(app({ ...named, "gradle/libs.versions.toml": '[versions]\ntargetSdk = "34"' }), ["android-target-sdk"]);

@@ -126,7 +126,7 @@ export function checkMetadata(files: string[]): Finding[] {
     const [w, h] = size;
     if (play) {
       const [lo, hi] = play[1] === "phone" ? [320, 3840] : [1080, 7680];
-      if ([w, h].some((s) => s < lo || s > hi) || Math.max(w, h) > 2 * Math.min(w, h)) {
+      if ([w, h].some((s) => s < lo || s > hi) || Math.max(w, h) > 2.3 * Math.min(w, h)) {
         out.push(finding("metadata-play-screenshot-size", `${w}x${h} is outside what Google Play accepts for ${play[1]} screenshots`, file));
       }
     } else if (!IOS_SIZES.has(`${w}x${h}`)) {
