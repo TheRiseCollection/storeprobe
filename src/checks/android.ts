@@ -28,10 +28,13 @@ const RESTRICTED = new Set([
 ]);
 const AD_ID = "com.google.android.gms.permission.AD_ID";
 const CONSENT_CALL = /UserMessagingPlatform|requestConsentInfoUpdate|ConsentInformation|requestConsentInfo|showConsentForm|AdsConsent/;
-const GRADLE = ["build.gradle", "build.gradle.kts", "variables.gradle"];
+const GRADLE = ["build.gradle", "build.gradle.kts", "variables.gradle", "libs.versions.toml"];
 
 export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR): Finding[] {
-  const manifests = files.filter((f) => basename(f) === "AndroidManifest.xml" && f.includes(`${sep}src${sep}main${sep}`));
+  const all = files.filter((f) => basename(f) === "AndroidManifest.xml");
+  const main = all.filter((f) => f.includes(`${sep}src${sep}main${sep}`));
+  // Older projects keep it at the module root. A src/debug or src/test manifest is not what ships.
+  const manifests = main.length ? main : all.filter((f) => !f.includes(`${sep}src${sep}`));
   if (!manifests.length) return [];
   const out: Finding[] = [];
   const ads = findAdsSdk(files, "android");
@@ -88,14 +91,22 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
     }
   }
 
+  let literal = false;
+  let unread: Finding | undefined;
   for (const file of files.filter((f) => GRADLE.includes(basename(f)))) {
     const text = stripComments(read(file));
     const release = /\brelease\s*\{[^}]*?\b(?:isDebuggable|debuggable)\s*(?:=\s*)?true\b/.exec(text);
     if (release) out.push(finding("android-debuggable", "the release build type sets debuggable to true", file, lineAt(text, release.index)));
-    for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*=?\s*(\d+)/g)) {
+    const named = /\btargetSdk(?:Version)?\s*(?:=\s*)?([A-Za-z][\w.]*(?:\(\))?)/.exec(text);
+    if (named) unread ??= finding("android-target-sdk-unread", `targetSdk is set to ${named[1]}, so its number was not checked against ${targetSdkFloor}`, file, lineAt(text, named.index));
+    for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*=?\s*"?(\d+)/g)) {
+      literal = true;
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdk is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(text, m.index)));
     }
   }
+
+  // A number anywhere (variables.gradle, a version catalog) is the one the name stands for.
+  if (unread && !literal) out.push(unread);
 
   if (ads?.admob) {
     const meta = manifests.some((f) => read(f).includes("com.google.android.gms.ads.APPLICATION_ID"));

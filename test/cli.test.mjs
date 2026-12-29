@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
@@ -29,9 +30,24 @@ test("exits 2 on an unknown check group", () => {
 });
 
 test("a clean run exits 0 and json is valid", () => {
-  const r = run("check", "test/fixtures/empty", "--format", "json");
+  const r = run("check", "test/fixtures/android-good", "--format", "json");
   assert.equal(r.status, 0);
   assert.equal(JSON.parse(r.stdout).errors, 0);
+});
+
+test("a folder with nothing to check exits 2, not clean", () => {
+  const r = run("check", "test/fixtures/empty");
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /nothing to check in test\/fixtures\/empty/);
+  assert.equal(r.stdout, "");
+});
+
+test("the text report ends with what ran", () => {
+  assert.match(run("check", "test/fixtures/android-good").stdout, /no problems found\nran: static\n$/);
+});
+
+test("--version prints the package version", () => {
+  assert.equal(run("--version").stdout.trim(), JSON.parse(readFileSync("package.json", "utf8")).version);
 });
 
 test("exits 2 on an unknown format", () => {

@@ -10,7 +10,7 @@ It needs Node 22 or newer. The exit code is what your CI reads:
 
 - `0`: nothing at or above `--fail-on`
 - `1`: something at or above `--fail-on`
-- `2`: bad usage, bad config, or the check itself failed
+- `2`: bad usage, bad config, nothing to check in the folder, or the check itself failed
 
 `--fail-on` takes `error` (the default), `warn` or `never`.
 
@@ -47,7 +47,7 @@ A rule can be `"off"`, `"warn"` or `"error"`. A relative `"web"` path is read fr
 
 ## GitHub Actions
 
-With the action. It sets up Node, installs Chromium only when the pages or runtime checks need it, and can send SARIF to code scanning:
+With the action. It runs on its own Node and gives your job's back after, installs Chromium only when the pages or runtime checks need it, and can send SARIF to code scanning:
 
 ```yaml
 name: storeprobe

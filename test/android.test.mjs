@@ -43,6 +43,22 @@ test("a Capacitor app with the AdMob plugin and a consent call passes UMP", () =
   assert.deepEqual(check(dir), []);
 });
 
+test("a manifest at the module root is checked, a debug one is not", () => {
+  const xml = '<manifest><application android:debuggable="true" android:usesCleartextTraffic="true"/></manifest>';
+  assert.deepEqual(ids(check(tempProject({ "app/AndroidManifest.xml": xml }))), ["android-cleartext", "android-debuggable"]);
+  assert.deepEqual(check(tempProject({ "app/src/debug/AndroidManifest.xml": xml })), []);
+});
+
+test("a targetSdk given by name is a warning, unless its number is in the project", () => {
+  const app = (extra) => ids(check(tempProject({ "app/src/main/AndroidManifest.xml": "<manifest/>", ...extra })));
+  for (const line of ["targetSdkVersion flutter.targetSdkVersion", "targetSdk = flutter.targetSdkVersion", "targetSdk = libs.versions.targetSdk.get().toInt()"]) {
+    assert.deepEqual(app({ "app/build.gradle": `defaultConfig {\n  ${line}\n}` }), ["android-target-sdk-unread"], line);
+  }
+  const named = { "app/build.gradle": "targetSdkVersion rootProject.ext.targetSdkVersion" };
+  assert.deepEqual(app({ ...named, "variables.gradle": "ext {\n  targetSdkVersion = 36\n}" }), []);
+  assert.deepEqual(app({ ...named, "gradle/libs.versions.toml": '[versions]\ntargetSdk = "34"' }), ["android-target-sdk"]);
+});
+
 test("a folder with no Android project is skipped", () => {
   assert.deepEqual(check(fixture("empty")), []);
 });

@@ -5,7 +5,7 @@ A release is a pushed tag. Nothing is stored: npm trusts the workflow itself (tr
 1. Set `version` in package.json, merge it to main.
 2. `git tag v0.1.1 && git push origin v0.1.1`
 
-[release.yml](../.github/workflows/release.yml) then checks the tag matches package.json, builds, tests and runs `npm publish --provenance`. For a tag without a dash (not `v1.0.0-rc.1`) it also moves the major tag, `v0` for `v0.x.y`, which is what `uses: TheRiseCollection/storeprobe@v0` follows.
+[release.yml](../.github/workflows/release.yml) then checks the tag matches package.json, builds, packs and tests in one job, and runs `npm publish --provenance` on that package in a second job that installs nothing. For a tag without a dash (not `v1.0.0-rc.1`) it also moves the major tag, `v0` for `v0.x.y`, which is what `uses: TheRiseCollection/storeprobe@v0` follows.
 
 ## One-time setup
 

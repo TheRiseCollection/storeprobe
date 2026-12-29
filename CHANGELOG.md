@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- A folder with nothing to check (no iOS or Android project, fastlane metadata or web build) exits 2. It used to say "no problems found".
+- An Android project whose manifest is not under `src/main` is checked. It used to be skipped.
+- `android-target-sdk-unread` (warn): targetSdk is a name, such as Flutter's `flutter.targetSdkVersion`, so it was not checked. A number in `variables.gradle` or `libs.versions.toml` is read. 52 rules, up from 51.
+- `metadata-play-screenshot-size` uses Google's limit: the long side at most twice the short one, not 2.3 times.
+- The text report ends with the groups that ran and the ones that were skipped.
+- `--version`.
+- The GitHub Action installs Chromium for a web build in `build/` or at the root too, and gives your job its own Node version back.
+
 ## 0.3.1
 
 - README banner loads from an absolute URL, so it shows on the npm page too.

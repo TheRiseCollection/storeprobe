@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { text, json, sarif, junit } from "./report.js";
+import { text, json, sarif, junit, VERSION } from "./report.js";
 import type { Finding } from "./rules.js";
 import { walk } from "./project.js";
 import { checkIos, checkDevServer } from "./checks/ios.js";
@@ -53,6 +53,7 @@ options:
   --package-name <id>    app to look up on Google Play (default: applicationId in the project)
   --web <dir>            web build to load in headless Chromium (runtime checks). Default: <path>
                          the first of www/, dist/, build/ or <path> itself with an index.html
+  -v, --version          show the version
   -h, --help             show this help
 
 config file, plain JSON; flags win over it:
@@ -62,7 +63,7 @@ config file, plain JSON; flags win over it:
 exit codes:
   0  nothing found at or above --fail-on
   1  something found at or above --fail-on
-  2  bad usage, bad config, or the check itself failed
+  2  bad usage, bad config, nothing to check, or the check itself failed
 `;
 
 function fail(msg: string): never {
@@ -95,6 +96,7 @@ const { values: flags, positionals } = (() => {
         baseline: { type: "string" },
         "update-baseline": { type: "boolean" },
         help: { type: "boolean", short: "h" },
+        version: { type: "boolean", short: "v" },
       },
     });
   } catch (e) {
@@ -104,6 +106,11 @@ const { values: flags, positionals } = (() => {
 
 if (flags.help) {
   process.stdout.write(USAGE);
+  process.exit(0);
+}
+
+if (flags.version) {
+  process.stdout.write(`${VERSION}\n`);
   process.exit(0);
 }
 
@@ -127,7 +134,7 @@ const config = (() => {
     process.exit(2);
   }
 })();
-const { help, config: _, force: __, "update-baseline": updateBaseline, ...given } = flags;
+const { help, version, config: _, force: __, "update-baseline": updateBaseline, ...given } = flags;
 const values: Record<string, string | undefined> = {
   format: "text",
   "target-sdk": String(TARGET_SDK_FLOOR),
@@ -177,10 +184,16 @@ const reporters = { text, json, sarif, junit };
 const report = reporters[values.format as keyof typeof reporters];
 if (!report) fail(`unknown format: ${values.format}`);
 
+// What the static checks read. A folder with none of it is the wrong folder, not a clean app.
+const PROJECT = /(^|\/)(AndroidManifest\.xml|Info\.plist|Podfile|Package\.swift|package\.json|pubspec\.yaml|build\.gradle(\.kts)?|capacitor\.config\.\w+|[^/]+\.pbxproj|[^/]+\.swift|fastlane\/(metadata|screenshots)\/.+)$/;
+
 const findings: Finding[] = [];
+const skipped: string[] = [];
+let empty = false;
 try {
   if (groups.includes("static")) {
     const files = walk(target);
+    empty = !files.some((f) => PROJECT.test(f.replace(/\\/g, "/")));
     findings.push(...checkIos(files), ...checkDevServer(files), ...checkAndroid(files, targetSdk), ...checkMetadata(files));
   }
   if (groups.includes("artifact")) findings.push(...checkArtifact(target));
@@ -207,9 +220,11 @@ try {
     } catch (e) {
       // Runtime that was picked by itself must not break a static-only setup with no browser.
       if (values.web || values.checks || !/Executable doesn't exist/.test((e as Error).message)) throw e;
+      skipped.push("runtime (Chromium is not installed)");
       process.stderr.write("storeprobe: skipped runtime checks, Chromium is not installed (npx playwright install chromium)\n");
     }
   }
+  if (empty && groups.length - skipped.length === 1) throw new Error(`nothing ${skipped.length ? "was checked" : "to check"} in ${target}: no iOS or Android project${skipped.length ? "" : ", fastlane metadata or web build"} found${skipped.length ? `, and skipped ${skipped[0]}` : ""}`);
 } catch (e) {
   process.stderr.write(`storeprobe: ${(e as Error).message}\n`);
   process.exit(2);
@@ -231,5 +246,6 @@ if (values.baseline) {
   }
 }
 process.stdout.write(report(results, target));
+if (report === text) process.stdout.write(`ran: ${groups.filter((g) => !skipped.some((s) => s.startsWith(g))).join(", ")}${skipped.length ? `; skipped: ${skipped.join(", ")}` : ""}\n`);
 const failing = failOn === "never" ? [] : failOn === "warn" ? results : results.filter((f) => f.rule.severity === "error");
 process.exit(failing.length ? 1 : 0);
