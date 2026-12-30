@@ -57,6 +57,11 @@ test("a targetSdk given by name is a warning, unless its number is in the projec
   // Kotlin's call form is a number like any other.
   assert.deepEqual(app({ "app/build.gradle.kts": "defaultConfig {\n  targetSdkVersion(36)\n}" }), []);
   assert.deepEqual(app({ "app/build.gradle.kts": "defaultConfig {\n  targetSdkVersion(30)\n}" }), ["android-target-sdk"]);
+  // The block form of Android Gradle Plugin 9, and the platform name in quotes.
+  for (const line of ["targetSdk { version = release(N) }", "targetSdk {\n    version = release(N) { minorApiLevel = 1 }\n  }", 'targetSdkVersion "android-N"', "targetSdkVersion 'android-N'", 'targetSdkVersion("android-N")']) {
+    assert.deepEqual(app({ "app/build.gradle": `defaultConfig {\n  ${line.replace("N", "36")}\n}` }), [], line);
+    assert.deepEqual(app({ "app/build.gradle": `defaultConfig {\n  ${line.replace("N", "30")}\n}` }), ["android-target-sdk"], line);
+  }
   const named = { "app/build.gradle": "targetSdkVersion rootProject.ext.targetSdkVersion" };
   assert.deepEqual(app({ ...named, "variables.gradle": "ext {\n  targetSdkVersion = 36\n}" }), []);
   assert.deepEqual(app({ ...named, "gradle/libs.versions.toml": '[versions]\ntargetSdk = "34"' }), ["android-target-sdk"]);
