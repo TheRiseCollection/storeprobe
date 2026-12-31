@@ -99,7 +99,7 @@ export function checkAndroid(files: string[], targetSdkFloor = TARGET_SDK_FLOOR)
     if (release) out.push(finding("android-debuggable", "the release build type sets debuggable to true", file, lineAt(text, release.index)));
     const named = /(?<![.\w])targetSdk(?:Version)?\b[ \t]*(?:=[ \t]*)?\(?[ \t]*([A-Za-z][\w.]*(?:\(\))?)/.exec(text);
     if (named) unread ??= finding("android-target-sdk-unread", `targetSdk is set to ${named[1]}, so its number was not checked against ${targetSdkFloor}`, file, lineAt(text, named.index));
-    for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*=?\s*[("]?\s*(\d+)/g)) {
+    for (const m of text.matchAll(/\btargetSdk(?:Version)?\s*(?:\{\s*version\s*=\s*release\s*\(|=?\s*\(?\s*["']?(?:android-)?)\s*(\d+)/g)) {
       literal = true;
       if (+m[1] < targetSdkFloor) out.push(finding("android-target-sdk", `targetSdk is ${m[1]}, Google Play needs ${targetSdkFloor} or higher`, file, lineAt(text, m.index)));
     }

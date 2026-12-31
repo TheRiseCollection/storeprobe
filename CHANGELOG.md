@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `android-target-sdk` reads `targetSdk { version = release(36) }` and `targetSdkVersion "android-36"`. A number that was too low in either form used to pass without a word.
+
 ## 0.4.0
 
 - A folder with nothing to check (no iOS or Android project, fastlane metadata or web build) exits 2. It used to say "no problems found".
